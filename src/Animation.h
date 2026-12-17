@@ -79,17 +79,17 @@ inline void animation_update(Animation *self) {
         }
 };
 
-inline Rectangle animation_frame(Animation *self, int num_frames_per_row, Texture2D image) {
-    int x = (self->curr % num_frames_per_row) * (image.width/4);
-    int y = (self->curr / num_frames_per_row) * (image.height/20);
+// inline Rectangle animation_frame(Animation *self, int num_frames_per_row, Texture2D image) {
+//     int x = (self->curr % num_frames_per_row) * (image.width/4);
+//     int y = (self->curr / num_frames_per_row) * (image.height/20); // aleks = 20
 
-    return (Rectangle) {
-        .x = (float)x,
-        .y = (float)y,
-        .width = (float)image.width/4,
-        .height = (float)image.height/20
-    };
-};
+//     return (Rectangle) {
+//         .x = (float)x,
+//         .y = (float)y,
+//         .width = (float)image.width/4,
+//         .height = (float)image.height/20 // aleks = 20
+//     };
+// };
 // resets an animation to first frame after it is finished or if it gets canceled by another animation
 inline void animation_reset(Animation *self) {
     self->curr = self->first;
