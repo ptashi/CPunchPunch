@@ -1,42 +1,70 @@
 // initiliaze the game play + window
 #include "raylib.h"
 #include "HomePage.h"
+#include "MapSelect.h"
 #include "GameState.h"
 #include "Gameplay.h"
 
+// keeps track of which screen we are on
+enum Screen
+{
+    HOME,       // homescreen with the logo + start game
+    MAP_SELECT, // picking which arena to fight in
+    GAMEPLAY    // the actual fight
+};
+
 int main()
 {
-    InitWindow(1280, 720, "CPunchPunch");
+    InitWindow(1400, 800, "CPunchPunch");
     SetTargetFPS(60);
 
-    // Load background image as Texture2D
-    Texture2D background = LoadTexture("assets/backgrounds/sun-background.png");
-    // Create a rectangle with source image dimensions ()
-    Rectangle source = {0, 0, 1920, 1280};
-    // Create a rectangle with target window dimensions
-    Rectangle target_dimensions = {0, 0, 1280, 720};
-
-    HomePage homePage; // create our HomePage object
-    Gameplay game; // create Gameplay object
+    HomePage homePage;   // create our HomePage object
+    MapSelect mapSelect; // create our MapSelect object
+    Gameplay game;       // create Gameplay object
     homePage.Load();
+    mapSelect.Load();
     game.Load();
-    bool gameStarted = false; // false means we on homescreen, true means we started game
+    Screen currentScreen = HOME; // start on the homescreen
 
     while (!WindowShouldClose())
     {
-        if (!gameStarted && homePage.StartClicked())
+        // homescreen -> map select when start game is clicked
+        if (currentScreen == HOME && homePage.StartClicked())
         {
-            gameStarted = true;
+            mapSelect.Reset(); // clear any map picked from last time
+            currentScreen = MAP_SELECT;
+        }
+        else if (currentScreen == MAP_SELECT)
+        {
+            mapSelect.Update(); // check mouse + arrow keys
+
+            if (mapSelect.BackPressed())
+            {
+                currentScreen = HOME; // backspace takes us back to the homescreen
+            }
+            else if (mapSelect.MapChosen())
+            {
+                game.SetBackground(mapSelect.GetSelectedTexture()); // send the chosen map to the game
+                currentScreen = GAMEPLAY;
+            }
         }
 
-        BeginDrawing();            // telling Raylib we are going to draw a new frame
-        // Draw Texture2D background and scale it from source dimensions to target dimensions
-        // DrawTexturePro(background, source, target_dimensions, {0,0}, 0.0f, WHITE);
+        else if (currentScreen == GAMEPLAY && game.BackClicked())
+        {
+            mapSelect.Reset(); // clear the old map choice
+            currentScreen = MAP_SELECT;
+        }
+
+        BeginDrawing(); // telling Raylib we are going to draw a new frame
         ClearBackground(BLUE);
 
-        if (!gameStarted)
+        if (currentScreen == HOME)
         {
             homePage.Draw();
+        }
+        else if (currentScreen == MAP_SELECT)
+        {
+            mapSelect.Draw();
         }
         else
         {
@@ -48,6 +76,7 @@ int main()
     }
 
     homePage.Unload();
+    mapSelect.Unload();
     game.Unload();
     CloseWindow();
     return 0;

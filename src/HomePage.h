@@ -12,6 +12,8 @@ private:
     Rectangle startButton = {0, 0, 200, 60}; // keep it 0 for now so i can adjust the screenwidth
     float hoverDuration = 0.0f;
     Font titleFont = {};
+    Texture2D background = {}; // BackgroundLoading.png
+    Texture2D logo = {};       // logo1.png
 
 public:
     void Draw();         // this is to display the home screen

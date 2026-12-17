@@ -10,7 +10,7 @@ struct Player
     float width;
     float height;
     float velocity = 0;
-    float posY = 300;
+    float posY = 450;
     float posX = 0;
 
     bool locked;
