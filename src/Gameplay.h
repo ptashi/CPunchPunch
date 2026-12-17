@@ -21,32 +21,42 @@ public:
     void Unload();
     void Update();
     void Draw();
+    void SetBackground(Texture2D new_background); // main sends us the map picked on map select
+    bool BackClicked();
 
 private:
     Texture2D p1_character_sheet;
     Texture2D p2_character_sheet;
+    Texture2D background = {}; // the arena we are fighting in (owned by MapSelect, dont unload here)
     Player player1;
     Player player2;
     Stage stage;
+    Rectangle back_button = {20, 20, 120, 40}; // top left corner
 
     // test animations
     // Animation animations[ANIM_COUNT];
     // AnimState state = ANIM_IDLE;
 };
 
-inline void input_buffer_1(Player *self) {
-    if (self->input_step_1 > 0) {
+inline void input_buffer_1(Player *self)
+{
+    if (self->input_step_1 > 0)
+    {
         self->input_timer_1 -= GetFrameTime();
-        if (self->input_timer_1 <= 0) {
+        if (self->input_timer_1 <= 0)
+        {
             self->input_step_1 = 0;
         }
     }
 };
 
-inline void input_buffer_2(Player *self) {
-    if (self->input_step_2 > 0) {
+inline void input_buffer_2(Player *self)
+{
+    if (self->input_step_2 > 0)
+    {
         self->input_timer_2 -= GetFrameTime();
-        if (self->input_timer_2 <= 0) {
+        if (self->input_timer_2 <= 0)
+        {
             self->input_step_2 = 0;
         }
     }

@@ -6,13 +6,15 @@
 #include "raylib.h"
 #include <vector>
 
-inline void aleks_sprite(Texture2D *sheet) {
+inline void aleks_sprite(Texture2D *sheet)
+{
     Image sprite_sheet = LoadImage("assets/sprites/aleks.png"); // load sprite sheet as 'sprite'
-    *sheet = LoadTextureFromImage(sprite_sheet); // load sprite sheet as texture
+    *sheet = LoadTextureFromImage(sprite_sheet);                // load sprite sheet as texture
     UnloadImage(sprite_sheet);
 };
 
-inline void aleks_init_animations(Player *self) {
+inline void aleks_init_animations(Player *self)
+{
     self->animations[ANIM_IDLE] = {
         .first = 0,
         .last = 2,
@@ -20,8 +22,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .idling = true,
         .speed = 0.13,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_WALK_BACK] = {
         .first = 8,
@@ -30,8 +31,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .looping = true,
         .speed = 0.12,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_WALK_FORWARD] = {
         .first = 4,
@@ -40,8 +40,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .looping = true,
         .speed = 0.12,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_LIGHT_PUNCH] = {
         .first = 12,
@@ -50,9 +49,8 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = 0.085,
-        .duration_left = 0.1
-    };
-    
+        .duration_left = 0.1};
+
     self->animations[ANIM_HEAVY_PUNCH] = {
         .first = 16,
         .last = 19,
@@ -60,8 +58,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = 0.107,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_LIGHT_KICK] = {
         .first = 20,
@@ -70,8 +67,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = 0.106,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_HEAVY_KICK] = {
         .first = 24,
@@ -80,8 +76,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = 0.109,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_CROUCH] = {
         .first = 29,
@@ -90,8 +85,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .stall_last = true,
         .speed = 0.04,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_CROUCH_LP] = {
         .first = 32,
@@ -100,8 +94,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = 0.085,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_CROUCH_HP] = {
         .first = 36,
@@ -110,8 +103,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = .107,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_CROUCH_LK] = {
         .first = 40,
@@ -120,18 +112,16 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = 0.1,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_CROUCH_HK] = {
         .first = 44,
         .last = 47,
-        .curr = 40,
+        .curr = 44,
         .dir = 1,
         .finished = false,
         .speed = 0.107,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_JUMP] = {
         .first = 52,
@@ -140,8 +130,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = 0.05,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_JUMP_LK] = {
         .first = 56,
@@ -150,8 +139,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = 0.1,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_JUMP_HK] = {
         .first = 60,
@@ -160,8 +148,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = 0.095,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_SPECIAL_1] = {
         .first = 64,
@@ -170,8 +157,7 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = 0.105,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 
     self->animations[ANIM_SPECIAL_2] = {
         .first = 72,
@@ -180,11 +166,11 @@ inline void aleks_init_animations(Player *self) {
         .dir = 1,
         .finished = false,
         .speed = 0.075,
-        .duration_left = 0.1
-    };
+        .duration_left = 0.1};
 }
 
-inline void aleks_animate(Player *self) {
+inline void aleks_animate(Player *self)
+{
     // If enum value of state is greather than or equal to light punch and animation is not finished, locked is set to true and player is not actionable
     // until action and animation finish.
     self->locked = self->state >= ANIM_LIGHT_PUNCH && !self->animations[self->state].finished;
@@ -238,54 +224,82 @@ inline void aleks_animate(Player *self) {
         }
     }
 
-    if (!self->locked) {
-        // jump and jump attacks   
-        if (!self->grounded) {
+    if (!self->locked)
+    {
+        // jump and jump attacks
+        if (!self->grounded)
+        {
             self->next = ANIM_JUMP;
-            if (IsKeyPressed(KEY_X)) {
+            if (IsKeyPressed(KEY_X))
+            {
                 self->next = ANIM_JUMP_LK;
-            } else if (self->input_step_2 == 3 && IsKeyPressed(KEY_C)) {
+            }
+            else if (self->input_step_2 == 3 && IsKeyPressed(KEY_C))
+            {
                 // self->animations[ANIM_SPECIAL_2].curr = self->animations[ANIM_SPECIAL_2].first + 3;
                 // self->animations[ANIM_SPECIAL_2].duration_left = self->animations[ANIM_SPECIAL_2].speed;
                 self->next = ANIM_SPECIAL_2;
                 self->input_step_2 = 0;
-            } else if (IsKeyPressed(KEY_C)) {
+            }
+            else if (IsKeyPressed(KEY_C))
+            {
                 self->next = ANIM_JUMP_HK;
             }
-        } else if (IsKeyPressed(KEY_UP)) {
+        }
+        else if (IsKeyPressed(KEY_UP))
+        {
             self->next = ANIM_JUMP;
-        } 
+        }
         // special 1
-        else if (self->input_step_1 == 3 && IsKeyPressed(KEY_C)) {
+        else if (self->input_step_1 == 3 && IsKeyPressed(KEY_C))
+        {
             self->next = ANIM_SPECIAL_1;
             self->input_step_1 = 0;
-        } else if (self->input_step_2 == 3 && IsKeyPressed(KEY_C)) {
+        }
+        else if (self->input_step_2 == 3 && IsKeyPressed(KEY_C))
+        {
             self->next = ANIM_SPECIAL_2;
             self->input_step_2 = 0;
         }
         // crouch and crouch attacks
-        else if (self->crouching) {
+        else if (self->crouching)
+        {
             self->next = ANIM_CROUCH;
-            if (IsKeyPressed(KEY_S)) {
+            if (IsKeyPressed(KEY_S))
+            {
                 self->next = ANIM_CROUCH_LP;
-            } else if (IsKeyPressed(KEY_D)) {
+            }
+            else if (IsKeyPressed(KEY_D))
+            {
                 self->next = ANIM_CROUCH_HP;
-            } else if (IsKeyPressed(KEY_X)) {
+            }
+            else if (IsKeyPressed(KEY_X))
+            {
                 self->next = ANIM_CROUCH_LK;
-            } else if (IsKeyPressed(KEY_C)) {
+            }
+            else if (IsKeyPressed(KEY_C))
+            {
                 self->next = ANIM_CROUCH_HK;
             }
-        } 
+        }
         // standing attacks
-        else {
+        else
+        {
             self->next = ANIM_IDLE;
-            if (IsKeyPressed(KEY_S)) {
+            if (IsKeyPressed(KEY_S))
+            {
                 self->next = ANIM_LIGHT_PUNCH;
-            } else if (IsKeyPressed(KEY_D)) {
+            }
+            else if (IsKeyPressed(KEY_D))
+            {
                 self->next = ANIM_HEAVY_PUNCH;
-            } else if (IsKeyPressed(KEY_X)) {
+            }
+            else if (IsKeyPressed(KEY_X))
+            {
                 self->next = ANIM_LIGHT_KICK;
-            } else if (IsKeyPressed(KEY_C)) {
+            }
+            else if (IsKeyPressed(KEY_C))
+            {
                 self->next = ANIM_HEAVY_KICK;
             } else {
                 if (self->move_state == 1) { // movement
@@ -304,7 +318,8 @@ inline void aleks_animate(Player *self) {
             }
         }
         // reset animations to first frame
-        if (self->next != self->state || self->next >= ANIM_LIGHT_PUNCH) {
+        if (self->next != self->state || self->next >= ANIM_LIGHT_PUNCH)
+        {
             self->state = self->next;
             animation_reset(&self->animations[self->state]);
 
@@ -312,21 +327,30 @@ inline void aleks_animate(Player *self) {
                 if (self->grounded) {
                     self->jump_velocity = 1320.0f;
                     self->jump_dir = self->move_state;
-                } else {
+                }
+                else
+                {
                     self->animations[ANIM_JUMP].curr = self->animations[ANIM_JUMP].last; // hold last frame of jump animation while in air
                 }
             }
-            if (self->state == ANIM_SPECIAL_2 && !self->grounded) {
+            if (self->state == ANIM_SPECIAL_2 && !self->grounded)
+            {
                 self->animations[ANIM_SPECIAL_2].curr = self->animations[ANIM_SPECIAL_2].first + 4;
                 self->animations[ANIM_SPECIAL_2].duration_left = self->animations[ANIM_SPECIAL_2].speed;
             }
         }
     }
 
-    if (self->state == ANIM_SPECIAL_2) {
+    if (self->state == ANIM_SPECIAL_2)
+    {
         self->jump_velocity = 350.0f;
         self->velocity = 350.0f;
         self->special2 = true;
+        if (!self->grounded)
+        {
+            self->animations[ANIM_SPECIAL_2].curr = self->animations[ANIM_SPECIAL_2].first + 4;
+            self->animations[ANIM_SPECIAL_2].duration_left = self->animations[ANIM_SPECIAL_2].speed;
+        }
     }
 
     // special 2 jump physics
@@ -335,7 +359,7 @@ inline void aleks_animate(Player *self) {
         int frame = self->animations[ANIM_SPECIAL_2].curr - self->animations[ANIM_SPECIAL_2].first;
 
         if (frame <= 4) {
-            self->jump_velocity += 2800.0f * dt;
+            self->jump_velocity += 2500.0f * dt;
             self->jump_height += self->jump_velocity * dt;
             if (!self->facing_left) self->posX += self->velocity * dt;
             else self->posX -= self->velocity * dt;
@@ -347,7 +371,8 @@ inline void aleks_animate(Player *self) {
             self->jump_height += self->jump_velocity * dt;
         }
 
-        if (self->jump_height <= 0 && frame > 5) {
+        if (self->jump_height <= 0 && frame > 5)
+        {
             self->special2 = false;
             self->velocity = 0;
             self->jump_height = 0;
@@ -355,7 +380,8 @@ inline void aleks_animate(Player *self) {
         }
     }
     // handle jump physics
-    else if (self->jump_height > 0 || self->jump_velocity > 0) {
+    else if (self->jump_height > 0 || self->jump_velocity > 0)
+    {
         float dt = GetFrameTime();
 
         self->jump_velocity -= 3200.0f * dt;
@@ -363,12 +389,14 @@ inline void aleks_animate(Player *self) {
 
         // directional jump
         float nextX = self->posX + self->jump_dir * 6.5f;
-        if (nextX >= -204 && nextX <= 974) {
+        if (nextX >= -204 && nextX <= 974)
+        {
             self->posX = nextX;
         }
 
         // land and cancel any attack animations
-        if (self->jump_height <= 0) {
+        if (self->jump_height <= 0)
+        {
             self->jump_height = 0;
             self->jump_velocity = 0;
             self->animations[ANIM_JUMP].finished = true;
