@@ -60,6 +60,19 @@ void Gameplay::Update()
 
 void Gameplay::Draw()
 {
+        // draw the map first so the players show up on top of it
+    Rectangle bg_source = {0, 0, (float)background.width, (float)background.height};
+    Rectangle bg_dimensions = {0, 0, (float)GetScreenWidth(), (float)GetScreenHeight()};
+    DrawTexturePro(background, bg_source, bg_dimensions, {0, 0}, 0.0f, WHITE);
+
+    // Rectangle source = aleks_animation_frame(&player1.animations[player1.state], 4, p1_character_sheet);
+    // Rectangle dimensions = {150 + player1.posX, player1.posY - player1.jump_height, source.width * 2, source.height * 2};
+    // DrawTexturePro(p1_character_sheet, source, dimensions, {0, 0}, 0.0f, WHITE);
+    // back button, turns red when hovered
+    Color back_color = CheckCollisionPointRec(GetMousePosition(), back_button) ? RED : WHITE;
+    DrawText("< BACK", back_button.x + 10, back_button.y + 8, 25, back_color);
+
+    // draw players
     Rectangle p1_source = aleks_animation_frame(&player1.animations[player1.state], 4, p1_character_sheet);
     player1.anchor = 0.0;
     if (player1.facing_left) {
@@ -78,23 +91,15 @@ void Gameplay::Draw()
     Rectangle p2_dimensions = {player2.posX + player2.anchor, player2.posY - player2.jump_height, p2_source.width*2, p2_source.height*2};
     DrawTexturePro(p2_character_sheet, p2_source, p2_dimensions, {0, 0}, 0.0f, WHITE);
 
+    // draw hurt boxes (testing)
     DrawRectangleLinesEx(GetHurtbox(player1), 2, GREEN);
     DrawRectangleLinesEx(GetHurtbox(player2), 2, GREEN);
 
+    // draw hit boxes (testing)
     Rectangle hit;
     if (GetHitbox(player1, hit)) DrawRectangleLinesEx(hit, 2, RED);
     if (GetHitbox(player2, hit)) DrawRectangleLinesEx(hit, 2, RED);
-    // draw the map first so the players show up on top of it
-    Rectangle bg_source = {0, 0, (float)background.width, (float)background.height};
-    Rectangle bg_dimensions = {0, 0, (float)GetScreenWidth(), (float)GetScreenHeight()};
-    DrawTexturePro(background, bg_source, bg_dimensions, {0, 0}, 0.0f, WHITE);
 
-    Rectangle source = animation_frame(&player1.animations[player1.state], 4, p1_character_sheet);
-    Rectangle dimensions = {150 + player1.posX, player1.posY - player1.jump_height, source.width * 2, source.height * 2};
-    DrawTexturePro(p1_character_sheet, source, dimensions, {0, 0}, 0.0f, WHITE);
-    // back button, turns red when hovered
-    Color back_color = CheckCollisionPointRec(GetMousePosition(), back_button) ? RED : WHITE;
-    DrawText("< BACK", back_button.x + 10, back_button.y + 8, 25, back_color);
 }
 
 bool Gameplay::BackClicked()
