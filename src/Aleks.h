@@ -184,51 +184,41 @@ inline void aleks_animate(Player *self)
     input_buffer_2(self);
 
     // Command check for Special 1
-    if (self->input_step_1 == 0)
-    {
-        if (IsKeyDown(KEY_DOWN) && !IsKeyDown(KEY_LEFT))
-        {
+    if (self->input_step_1 == 0) {
+        if ((!self->facing_left && IsKeyDown(KEY_DOWN) && !IsKeyDown(KEY_LEFT)) ||
+            (self->facing_left && IsKeyDown(KEY_DOWN) && !IsKeyDown(KEY_RIGHT))) {
             self->input_step_1 = 1;
             self->input_timer_1 = 0.4f;
         }
-    }
-    else if (self->input_step_1 == 1)
-    {
-        if (IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_LEFT))
-        {
+    } else if (self->input_step_1 == 1) {
+        if ((!self->facing_left && IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_LEFT)) ||
+            (self->facing_left && IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_RIGHT)))  {
             self->input_step_1 = 2;
             self->input_timer_1 = 0.4f;
         }
-    }
-    else if (self->input_step_1 == 2)
-    {
-        if (!IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_LEFT))
-        {
+    } else if (self->input_step_1 == 2) {
+        if ((!self->facing_left && !IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_LEFT)) ||
+            (self->facing_left && !IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_RIGHT))) {
             self->input_step_1 = 3;
             self->input_timer_1 = 0.4f;
         }
     }
     // Command check for Special 2
-    if (self->input_step_2 == 0)
-    {
-        if (IsKeyDown(KEY_RIGHT) && !IsKeyDown(KEY_DOWN))
-        {
+    if (self->input_step_2 == 0) {
+        if ((!self->facing_left && IsKeyDown(KEY_RIGHT) && !IsKeyDown(KEY_DOWN)) ||
+            (self->facing_left && IsKeyDown(KEY_LEFT) && !IsKeyDown(KEY_DOWN))) {
             self->input_step_2 = 1;
             self->input_timer_2 = 0.4f;
         }
-    }
-    else if (self->input_step_2 == 1)
-    {
-        if (IsKeyDown(KEY_RIGHT) && IsKeyDown(KEY_DOWN))
-        {
+    } else if (self->input_step_2 == 1) {
+        if ((!self->facing_left && IsKeyDown(KEY_RIGHT) && IsKeyDown(KEY_DOWN)) ||
+            (self->facing_left && IsKeyDown(KEY_LEFT) && IsKeyDown(KEY_DOWN)))  {
             self->input_step_2 = 2;
             self->input_timer_2 = 0.4f;
         }
-    }
-    else if (self->input_step_2 == 2)
-    {
-        if (!IsKeyDown(KEY_RIGHT) && IsKeyDown(KEY_DOWN))
-        {
+    } else if (self->input_step_2 == 2) {
+        if ((!self->facing_left && !IsKeyDown(KEY_RIGHT) && IsKeyDown(KEY_DOWN)) ||
+            (self->facing_left && !IsKeyDown(KEY_LEFT) && IsKeyDown(KEY_DOWN))) {
             self->input_step_2 = 3;
             self->input_timer_2 = 0.4f;
         }
@@ -311,22 +301,17 @@ inline void aleks_animate(Player *self)
             else if (IsKeyPressed(KEY_C))
             {
                 self->next = ANIM_HEAVY_KICK;
-            }
-            else
-            {
-                if (self->move_state == 1)
-                { // movement
-                    self->next = ANIM_WALK_FORWARD;
-                    if (self->posX <= 974)
-                    {
+            } else {
+                if (self->move_state == 1) { // movement
+                    if (self->facing_left) self->next = ANIM_WALK_BACK;
+                    else self->next = ANIM_WALK_FORWARD;
+                    if (self->posX <= 974) {
                         self->posX += 5.5;
                     }
-                }
-                else if (self->move_state == -1)
-                {
-                    self->next = ANIM_WALK_BACK;
-                    if (self->posX >= -204)
-                    {
+                } else if (self->move_state == -1) {
+                    if (self->facing_left) self->next = ANIM_WALK_FORWARD;
+                    else self->next = ANIM_WALK_BACK;
+                    if (self->posX >= -204) {
                         self->posX -= 5.5;
                     }
                 }
@@ -338,11 +323,9 @@ inline void aleks_animate(Player *self)
             self->state = self->next;
             animation_reset(&self->animations[self->state]);
 
-            if (self->state == ANIM_JUMP)
-            { // init jump physics
-                if (self->grounded)
-                {
-                    self->jump_velocity = 1250.0f;
+            if (self->state == ANIM_JUMP) { // init jump physics
+                if (self->grounded) {
+                    self->jump_velocity = 1320.0f;
                     self->jump_dir = self->move_state;
                 }
                 else
@@ -370,21 +353,20 @@ inline void aleks_animate(Player *self)
         }
     }
 
-    if (self->special2 && !self->animations[ANIM_SPECIAL_2].finished)
-    {
+    // special 2 jump physics
+    if (self->special2 && !self->animations[ANIM_SPECIAL_2].finished) {
         float dt = GetFrameTime();
         int frame = self->animations[ANIM_SPECIAL_2].curr - self->animations[ANIM_SPECIAL_2].first;
 
-        if (frame <= 4)
-        {
+        if (frame <= 4) {
             self->jump_velocity += 2500.0f * dt;
             self->jump_height += self->jump_velocity * dt;
-            self->posX += self->velocity * dt;
-        }
-        else
-        {
-            if (self->jump_velocity > 0)
+            if (!self->facing_left) self->posX += self->velocity * dt;
+            else self->posX -= self->velocity * dt;
+        } else {
+            if (self->jump_velocity > 0) {
                 self->jump_velocity = -1500.0f;
+            }
             self->jump_velocity -= 3200.0f * dt;
             self->jump_height += self->jump_velocity * dt;
         }
@@ -424,7 +406,21 @@ inline void aleks_animate(Player *self)
             self->animations[ANIM_JUMP_HP].finished = true;
         }
     }
+
     animation_update(&self->animations[self->state]);
+    self->hit = false;
 }
+
+inline Rectangle aleks_animation_frame(Animation *self, int num_frames_per_row, Texture2D image) {
+    int x = (self->curr % num_frames_per_row) * (image.width/4);
+    int y = (self->curr / num_frames_per_row) * (image.height/20); // aleks = 20
+
+    return (Rectangle) {
+        .x = (float)x,
+        .y = (float)y,
+        .width = (float)image.width/4,
+        .height = (float)image.height/20 // aleks = 20
+    };
+};
 
 #endif

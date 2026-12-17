@@ -7,16 +7,26 @@
 
 struct Player
 {
+    int health = 100;
+    bool hit = false;
+    Rectangle hurtbox  = { 35, 20, 30, 130 };
+    Rectangle hurt_crouch = { 40, 65, 60, 85 };
+    Rectangle hurt_jump = { 35, 20, 15, 130 };
+
     float width;
     float height;
     float velocity = 0;
     float posY = 450;
     float posX = 0;
 
-    bool locked;
-    bool grounded;
-    bool crouching;
-    int move_state;
+    // offset to account for off center sprite sheet
+    float anchor = 0.0;
+
+    bool locked = false;
+    bool grounded = true;
+    bool crouching = false;
+    bool facing_left = false;
+    int move_state = 0;
 
     bool special2 = false;
 
