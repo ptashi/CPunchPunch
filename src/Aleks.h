@@ -49,7 +49,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.085,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {60, 40, 55, 15}},
+        .damage = 3.5
+    };
 
     self->animations[ANIM_HEAVY_PUNCH] = {
         .first = 16,
@@ -58,7 +61,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.107,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {}, {70, 40, 60, 15}},
+        .damage = 7.5
+    };
 
     self->animations[ANIM_LIGHT_KICK] = {
         .first = 20,
@@ -67,7 +73,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.106,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {60, 40, 40, 25}},
+        .damage = 5
+    };
 
     self->animations[ANIM_HEAVY_KICK] = {
         .first = 24,
@@ -76,7 +85,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.109,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {75, 75, 35, 35}, {95, 25, 35, 35}},
+        .damage = 9
+    };
 
     self->animations[ANIM_CROUCH] = {
         .first = 29,
@@ -94,7 +106,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.085,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {55, 35, 55, 15}},
+        .damage = 3.5
+    };
 
     self->animations[ANIM_CROUCH_HP] = {
         .first = 36,
@@ -103,7 +118,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = .107,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {70, 35, 55, 15}},
+        .damage = 7.5
+    };
 
     self->animations[ANIM_CROUCH_LK] = {
         .first = 40,
@@ -112,7 +130,9 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.1,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {}}
+    };
 
     self->animations[ANIM_CROUCH_HK] = {
         .first = 44,

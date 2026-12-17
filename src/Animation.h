@@ -4,6 +4,8 @@
 #include "raylib.h"
 #include <vector>
 
+const int MAX_HITBOXES = 16;
+
 struct Animation
 {
     int first; // first frame of animation
@@ -18,6 +20,9 @@ struct Animation
 
     float speed;
     float duration_left;
+
+    Rectangle hitboxes[MAX_HITBOXES] = {};
+    float damage = 0;
 };
 
 enum AnimState
