@@ -1,6 +1,7 @@
 // initiliaze the game play + window
 #include "raylib.h"
 #include "HomePage.h"
+#include "CharacterSelect.h"
 #include "MapSelect.h"
 #include "GameState.h"
 #include "Gameplay.h"
@@ -8,9 +9,10 @@
 // keeps track of which screen we are on
 enum Screen
 {
-    HOME,       // homescreen with the logo + start game
-    MAP_SELECT, // picking which arena to fight in
-    GAMEPLAY    // the actual fight
+    HOME,             // homescreen with the logo + start game
+    CHARACTER_SELECT, // picking the fighters
+    MAP_SELECT,       // picking which arena to fight in
+    GAMEPLAY          // the actual fight
 };
 
 int main()
@@ -18,29 +20,45 @@ int main()
     InitWindow(1400, 800, "CPunchPunch");
     SetTargetFPS(60);
 
-    HomePage homePage;   // create our HomePage object
-    MapSelect mapSelect; // create our MapSelect object
-    Gameplay game;       // create Gameplay object
+    HomePage homePage;
+    CharacterSelect characterSelect;
+    MapSelect mapSelect;
+    Gameplay game;
     homePage.Load();
+    characterSelect.Load();
     mapSelect.Load();
     game.Load();
     Screen currentScreen = HOME; // start on the homescreen
 
     while (!WindowShouldClose())
     {
-        // homescreen -> map select when start game is clicked
         if (currentScreen == HOME && homePage.StartClicked())
         {
-            mapSelect.Reset(); // clear any map picked from last time
-            currentScreen = MAP_SELECT;
+            characterSelect.Reset();
+            currentScreen = CHARACTER_SELECT;
+        }
+        else if (currentScreen == CHARACTER_SELECT)
+        {
+            characterSelect.Update();
+
+            if (characterSelect.BackPressed())
+            {
+                currentScreen = HOME;
+            }
+            else if (characterSelect.BothChosen())
+            {
+                mapSelect.Reset();
+                currentScreen = MAP_SELECT;
+            }
         }
         else if (currentScreen == MAP_SELECT)
         {
-            mapSelect.Update(); // check mouse + arrow keys
+            mapSelect.Update();
 
             if (mapSelect.BackPressed())
             {
-                currentScreen = HOME; // backspace takes us back to the homescreen
+                characterSelect.Reset();
+                currentScreen = CHARACTER_SELECT;
             }
             else if (mapSelect.MapChosen())
             {
@@ -48,19 +66,22 @@ int main()
                 currentScreen = GAMEPLAY;
             }
         }
-
         else if (currentScreen == GAMEPLAY && game.BackClicked())
         {
-            mapSelect.Reset(); // clear the old map choice
+            mapSelect.Reset();
             currentScreen = MAP_SELECT;
         }
 
-        BeginDrawing(); // telling Raylib we are going to draw a new frame
+        BeginDrawing();
         ClearBackground(BLUE);
 
         if (currentScreen == HOME)
         {
             homePage.Draw();
+        }
+        else if (currentScreen == CHARACTER_SELECT)
+        {
+            characterSelect.Draw();
         }
         else if (currentScreen == MAP_SELECT)
         {
@@ -76,6 +97,7 @@ int main()
     }
 
     homePage.Unload();
+    characterSelect.Unload();
     mapSelect.Unload();
     game.Unload();
     CloseWindow();
