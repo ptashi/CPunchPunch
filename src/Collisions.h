@@ -16,7 +16,7 @@ static Rectangle GetHurtbox(const Player &player)
     }
     if (player.grounded == false) {
         height -= 35;
-    } else if (player.crouching == true) {
+    } else if ((!player.locked && player.crouching) || (player.state >= ANIM_CROUCH_LP && player.state <= ANIM_CROUCH_HK)) {
         height -= 50;
         y += 50;
     }
@@ -47,10 +47,8 @@ static bool GetHitbox(const Player &p, Rectangle &out)
     if (p.facing_left) {
         x = p.width - hitbox.x - hitbox.width;
     }
-    if (!p.locked) {
-        if (p.crouching) {
-            y += 50;
-        }
+    if ((!p.locked && p.crouching) || (p.state >= ANIM_CROUCH_LP && p.state <= ANIM_CROUCH_HK)) {
+        y += 50;
     }
 
     // convert to screen position (scale 2, follow the player)

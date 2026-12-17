@@ -131,7 +131,7 @@ inline void aleks_init_animations(Player *self)
         .finished = false,
         .speed = 0.1,
         .duration_left = 0.1,
-        .hitboxes = {{}, {}}
+        .hitboxes = {{}, {70, 40, 37, 20}}
     };
 
     self->animations[ANIM_CROUCH_HK] = {
@@ -141,7 +141,9 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.107,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {}, {95, 10, 35, 35}}
+    };
 
     self->animations[ANIM_JUMP] = {
         .first = 52,
@@ -353,24 +355,17 @@ inline void aleks_animate(Player *self)
                     self->animations[ANIM_JUMP].curr = self->animations[ANIM_JUMP].last; // hold last frame of jump animation while in air
                 }
             }
-            if (self->state == ANIM_SPECIAL_2 && !self->grounded)
-            {
+              if (self->state == ANIM_SPECIAL_2 && !self->grounded) {
                 self->animations[ANIM_SPECIAL_2].curr = self->animations[ANIM_SPECIAL_2].first + 4;
                 self->animations[ANIM_SPECIAL_2].duration_left = self->animations[ANIM_SPECIAL_2].speed;
             }
         }
     }
 
-    if (self->state == ANIM_SPECIAL_2)
-    {
+    if (self->state == ANIM_SPECIAL_2) {
         self->jump_velocity = 350.0f;
         self->velocity = 350.0f;
         self->special2 = true;
-        if (!self->grounded)
-        {
-            self->animations[ANIM_SPECIAL_2].curr = self->animations[ANIM_SPECIAL_2].first + 4;
-            self->animations[ANIM_SPECIAL_2].duration_left = self->animations[ANIM_SPECIAL_2].speed;
-        }
     }
 
     // special 2 jump physics
