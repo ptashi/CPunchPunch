@@ -41,7 +41,8 @@ inline void thomas_init_animations(Player *self) {
         .speed = 0.095,
         .duration_left = 0.1,
         .hitboxes = {{70, 60, 15, 35}, {60, 40, 50, 20}, {60, -10, 20, 35}},
-        .damage = 7.5
+        .damage = 7.5,
+        .knockback = 42
     };
     self->animations[ANIM_LIGHT_KICK] = {
         .first = 12,
@@ -174,67 +175,75 @@ inline void thomas_init_animations(Player *self) {
     };
 }
 
-inline void thomas_animate(Player *self) {
+inline void thomas_animate(Player *self, bool secondPlayer = false) {
+    const int keyLEFT = secondPlayer ? KEY_F : KEY_LEFT;
+    const int keyRIGHT = secondPlayer ? KEY_H : KEY_RIGHT;
+    const int keyUP = secondPlayer ? KEY_T : KEY_UP;
+    const int keyDOWN = secondPlayer ? KEY_G : KEY_DOWN;
+    const int keyS = secondPlayer ? KEY_J : KEY_S;
+    const int keyD = secondPlayer ? KEY_L : KEY_D;
+    const int keyX = secondPlayer ? KEY_N : KEY_X;
+    const int keyC = secondPlayer ? KEY_M : KEY_C;
     // If enum value of state is greather than or equal to light punch and animation is not finished, locked is set to true and player is not actionable
     // until action and animation finish.
     self->locked = self->state >= ANIM_LIGHT_PUNCH && !self->animations[self->state].finished;
     // No input = 0, right arrow key = 1, left arrow key = -1
-    self->move_state = IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT);
+    self->move_state = IsKeyDown(keyRIGHT) - IsKeyDown(keyLEFT);
     // Self explanatory
     self->grounded = self->jump_height <= 0;
-    self->crouching = IsKeyDown(KEY_DOWN) && self->grounded;
+    self->crouching = IsKeyDown(keyDOWN) && self->grounded;
 
     input_buffer_1(self);
     input_buffer_2(self);
 
         // Command check for Special 1
     if (self->input_step_1 == 0) {
-        if ((!self->facing_left && IsKeyDown(KEY_DOWN) && !IsKeyDown(KEY_RIGHT)) ||
-            (self->facing_left && IsKeyDown(KEY_DOWN) && !IsKeyDown(KEY_LEFT))) {
+        if ((!self->facing_left && IsKeyDown(keyDOWN) && !IsKeyDown(keyRIGHT)) ||
+            (self->facing_left && IsKeyDown(keyDOWN) && !IsKeyDown(keyLEFT))) {
             self->input_step_1 = 1;
             self->input_timer_1 = 0.4f;
         }
     } else if (self->input_step_1 == 1) {
-        if ((!self->facing_left && IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_RIGHT)) ||
-            (self->facing_left && IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_LEFT)))  {
+        if ((!self->facing_left && IsKeyDown(keyDOWN) && IsKeyDown(keyRIGHT)) ||
+            (self->facing_left && IsKeyDown(keyDOWN) && IsKeyDown(keyLEFT)))  {
             self->input_step_1 = 2;
             self->input_timer_1 = 0.4f;
         }
     } else if (self->input_step_1 == 2) {
-        if ((!self->facing_left && !IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_RIGHT)) ||
-            (self->facing_left && !IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_LEFT))) {
+        if ((!self->facing_left && !IsKeyDown(keyDOWN) && IsKeyDown(keyRIGHT)) ||
+            (self->facing_left && !IsKeyDown(keyDOWN) && IsKeyDown(keyLEFT))) {
             self->input_step_1 = 3;
             self->input_timer_1 = 0.4f;
         }
     }
     // Command check for Special 2
     if (self->input_step_2 == 0) {
-        if ((!self->facing_left && IsKeyDown(KEY_RIGHT) && !IsKeyDown(KEY_DOWN)) ||
-            (self->facing_left && IsKeyDown(KEY_LEFT) && !IsKeyDown(KEY_DOWN))) {
+        if ((!self->facing_left && IsKeyDown(keyRIGHT) && !IsKeyDown(keyDOWN)) ||
+            (self->facing_left && IsKeyDown(keyLEFT) && !IsKeyDown(keyDOWN))) {
             self->input_step_2 = 1;
             self->input_timer_2 = 0.4f;
         }
     } else if (self->input_step_2 == 1) {
-        if ((!self->facing_left && IsKeyDown(KEY_RIGHT) && IsKeyDown(KEY_DOWN)) ||
-            (self->facing_left && IsKeyDown(KEY_LEFT) && IsKeyDown(KEY_DOWN)))  {
+        if ((!self->facing_left && IsKeyDown(keyRIGHT) && IsKeyDown(keyDOWN)) ||
+            (self->facing_left && IsKeyDown(keyLEFT) && IsKeyDown(keyDOWN)))  {
             self->input_step_2 = 2;
             self->input_timer_2 = 0.4f;
         }
     } else if (self->input_step_2 == 2) {
-        if ((!self->facing_left && !IsKeyDown(KEY_RIGHT) && IsKeyDown(KEY_DOWN)) ||
-            (self->facing_left && !IsKeyDown(KEY_LEFT) && IsKeyDown(KEY_DOWN))) {
+        if ((!self->facing_left && !IsKeyDown(keyRIGHT) && IsKeyDown(keyDOWN)) ||
+            (self->facing_left && !IsKeyDown(keyLEFT) && IsKeyDown(keyDOWN))) {
             self->input_step_2 = 3;
             self->input_timer_2 = 0.4f;
         }
     } else if (self->input_step_2 == 2) {
-        if ((!self->facing_left && IsKeyDown(KEY_LEFT) && IsKeyDown(KEY_DOWN)) ||
-            (self->facing_left && IsKeyDown(KEY_RIGHT) && IsKeyDown(KEY_DOWN))) {
+        if ((!self->facing_left && IsKeyDown(keyLEFT) && IsKeyDown(keyDOWN)) ||
+            (self->facing_left && IsKeyDown(keyRIGHT) && IsKeyDown(keyDOWN))) {
             self->input_step_2 = 4;
             self->input_timer_2 = 0.4f;
         }
     } else if (self->input_step_2 == 2) {
-        if ((!self->facing_left && IsKeyDown(KEY_LEFT) && !IsKeyDown(KEY_DOWN)) ||
-            (self->facing_left && IsKeyDown(KEY_RIGHT) && !IsKeyDown(KEY_DOWN))) {
+        if ((!self->facing_left && IsKeyDown(keyLEFT) && !IsKeyDown(keyDOWN)) ||
+            (self->facing_left && IsKeyDown(keyRIGHT) && !IsKeyDown(keyDOWN))) {
             self->input_step_2 = 4;
             self->input_timer_2 = 0.4f;
         }
@@ -244,25 +253,25 @@ inline void thomas_animate(Player *self) {
         if (!self->grounded)
         {
             self->next = ANIM_JUMP;
-            if (IsKeyPressed(KEY_X))
+            if (IsKeyPressed(keyX))
             {
                 self->next = ANIM_JUMP_LK;
             }
-            else if (IsKeyPressed(KEY_C))
+            else if (IsKeyPressed(keyC))
             {
                 self->next = ANIM_JUMP_HK;
             }
         }
-        else if (IsKeyPressed(KEY_UP))
+        else if (IsKeyPressed(keyUP))
         {
             self->next = ANIM_JUMP;
         }
-        else if (self->input_step_1 == 3 && IsKeyPressed(KEY_S))
+        else if (self->input_step_1 == 3 && IsKeyPressed(keyS))
         {
             self->next = ANIM_SPECIAL_1;
             self->input_step_1 = 0;
         }
-        else if (self->input_step_2 == 3 && IsKeyPressed(KEY_D))
+        else if (self->input_step_2 == 3 && IsKeyPressed(keyD))
         {
             self->next = ANIM_SPECIAL_2;
             self->input_step_2 = 0;
@@ -270,34 +279,34 @@ inline void thomas_animate(Player *self) {
         else if (self->crouching)
         {
             self->next = ANIM_CROUCH;
-            if (IsKeyPressed(KEY_S))
+            if (IsKeyPressed(keyS))
             {
                 self->next = ANIM_CROUCH_LP;
             }
-            else if (IsKeyPressed(KEY_D))
+            else if (IsKeyPressed(keyD))
             {
                 self->next = ANIM_CROUCH_HP;
             }
-            else if (IsKeyPressed(KEY_X))
+            else if (IsKeyPressed(keyX))
             {
                 self->next = ANIM_CROUCH_LK;
             }
-            else if (IsKeyPressed(KEY_C))
+            else if (IsKeyPressed(keyC))
             {
                 self->next = ANIM_CROUCH_HK;
             }
         } else {
             self->next = ANIM_IDLE;
-            if (IsKeyPressed(KEY_S)) {
+            if (IsKeyPressed(keyS)) {
                 self->next = ANIM_LIGHT_PUNCH;
             }
-            else if (IsKeyPressed(KEY_D)) {
+            else if (IsKeyPressed(keyD)) {
                 self->next = ANIM_HEAVY_PUNCH;
             }
-            else if (IsKeyPressed(KEY_X)) {
+            else if (IsKeyPressed(keyX)) {
                 self->next = ANIM_LIGHT_KICK;
             }
-            else if (IsKeyPressed(KEY_C)) {
+            else if (IsKeyPressed(keyC)) {
                 self->next = ANIM_HEAVY_KICK;
             } else {
                 if (self->move_state == 1) { // movement
@@ -319,6 +328,7 @@ inline void thomas_animate(Player *self) {
             if (self->state == ANIM_SPECIAL_2) {
                 self->timer = 0.56f;
             }
+            self->hit = false;
             animation_reset(&self->animations[self->state]);
 
             if (self->state == ANIM_JUMP) { // init jump physics

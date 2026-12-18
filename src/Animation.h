@@ -23,6 +23,7 @@ struct Animation
 
     Rectangle hitboxes[MAX_HITBOXES] = {};
     float damage = 0;
+    float knockback = 18;
 };
 
 enum AnimState

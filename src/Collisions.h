@@ -33,14 +33,9 @@ static bool GetHitbox(const Player &p, Rectangle &out)
 {
     const Animation &anim = p.animations[p.state];
     int frame = anim.curr - anim.first;
+    if (frame < 0 || frame >= MAX_HITBOXES) return false;
     Rectangle hitbox = anim.hitboxes[frame];
-
-    if (hitbox.width <= 0) {
-        return false;
-    }
-    if (frame < 0 || frame >= MAX_HITBOXES) {
-        return false;
-    }
+    if (hitbox.width <= 0) return false;
 
     float x = hitbox.x;
     float y = hitbox.y;

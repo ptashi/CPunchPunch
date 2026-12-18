@@ -63,7 +63,8 @@ inline void aleks_init_animations(Player *self)
         .speed = 0.107,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {70, 40, 60, 15}},
-        .damage = 7.5
+        .damage = 7.5,
+        .knockback = 42
     };
 
     self->animations[ANIM_LIGHT_KICK] = {
@@ -87,7 +88,8 @@ inline void aleks_init_animations(Player *self)
         .speed = 0.109,
         .duration_left = 0.1,
         .hitboxes = {{}, {75, 75, 35, 35}, {95, 25, 35, 35}},
-        .damage = 9
+        .damage = 9,
+        .knockback = 42
     };
 
     self->animations[ANIM_CROUCH] = {
@@ -120,7 +122,8 @@ inline void aleks_init_animations(Player *self)
         .speed = .107,
         .duration_left = 0.1,
         .hitboxes = {{}, {70, 35, 55, 15}},
-        .damage = 7.5
+        .damage = 7.5,
+        .knockback = 42
     };
 
     self->animations[ANIM_CROUCH_LK] = {
@@ -144,7 +147,8 @@ inline void aleks_init_animations(Player *self)
         .speed = 0.107,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {95, 10, 35, 35}},
-        .damage = 9
+        .damage = 9,
+        .knockback = 42
     };
 
     self->animations[ANIM_JUMP] = {
@@ -177,7 +181,8 @@ inline void aleks_init_animations(Player *self)
         .speed = 0.095,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {80, 95, 40, 20}},
-        .damage = 9
+        .damage = 9,
+        .knockback = 42
     };
 
     self->animations[ANIM_SPECIAL_1] = {
@@ -189,7 +194,8 @@ inline void aleks_init_animations(Player *self)
         .speed = 0.105,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {97, 17, 40, 30}, {70, 50, 40, 30}},
-        .damage = 20
+        .damage = 20,
+        .knockback = 42
     };
 
     self->animations[ANIM_SPECIAL_2] = {
@@ -201,7 +207,8 @@ inline void aleks_init_animations(Player *self)
         .speed = 0.075,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {}, {82, 3, 20, 65}, {82, 3, 20, 40}, {105, 13, 20, 65}, {115, 75, 20, 45}},
-        .damage = 15
+        .damage = 15,
+        .knockback = 42
     };
 }
 
@@ -357,6 +364,7 @@ inline void aleks_animate(Player *self)
         if (self->next != self->state || self->next >= ANIM_LIGHT_PUNCH)
         {
             self->state = self->next;
+            self->hit = false;
             animation_reset(&self->animations[self->state]);
 
             if (self->state == ANIM_JUMP) { // init jump physics
@@ -437,7 +445,7 @@ inline void aleks_animate(Player *self)
     }
 
     animation_update(&self->animations[self->state]);
-    self->hit = false;
+
 }
 
 inline Rectangle aleks_animation_frame(Animation *self, int num_frames_per_row, Texture2D image) {

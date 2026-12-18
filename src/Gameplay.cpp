@@ -3,7 +3,8 @@
 #include "raylib.h"
 #include "Aleks.h"
 #include "Thomas.h"
-#include "Collisions.h"
+#include "Combat.h"
+#include "RoundHud.h"
 #include "raymath.h"
 // round start intro timing (seconds)
 static const float INTRO_HOLD = 1.5f; // how long "ROUND START" stays fully visible
@@ -136,7 +137,7 @@ static void DrawMovesPanel(Rectangle panel, const char *title, Color color, cons
 static void DrawControlsPanel(Rectangle panel)
 {
     DrawRectangleRounded(panel, 0.05f, 8, Fade(BLACK, 0.5f));
-    DrawText("GENERAL", (int)(panel.x + (panel.width - MeasureText("GENERAL", 24)) / 2), (int)panel.y + 15, 24, ORANGE);
+    DrawText("PLAYER 1", (int)(panel.x + (panel.width - MeasureText("PLAYER 1", 24)) / 2), (int)panel.y + 15, 24, ORANGE);
 
     const char *keys[8] = {"UP", "S", "DOWN", "D", "LEFT", "X", "RIGHT", "C"};
     const char *labels[8] = {"JUMP", "LIGHT PUNCH", "CROUCH", "HEAVY PUNCH", "WALK LEFT", "LIGHT KICK", "WALK RIGHT", "HEAVY KICK"};
@@ -166,8 +167,15 @@ void Gameplay::Load()
 
 void Gameplay::Reset()
 {
+    round = Round{};
+    player1 = Player{};
+    player2 = Player{};
+    aleks_init_animations(&player1);
+    thomas_init_animations(&player2);
+    StartRound();
     player1.posX = 150;
     player2.posX = 1000;
+    player2.facing_left = true;
 }
 
 void Gameplay::Unload()
@@ -189,6 +197,11 @@ void Gameplay::Update()
     if (CheckCollisionPointRec(GetMousePosition(), boxes_button) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         show_boxes = !show_boxes;
 
+    if (Finished()) {
+        if (IsKeyPressed(KEY_ENTER) || (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+            CheckCollisionPointRec(GetMousePosition(), replay))) Reset();
+        return;
+    }
     if (forfeited)
         return; // match is over, waiting for continue
 
@@ -224,11 +237,14 @@ void Gameplay::Update()
         forfeited = true;
     }
 
-    if (paused)
+    if (paused || forfeited)
         return; // freeze the fight while paused
 
+    float dt = GetFrameTime();
+    round.Tick(dt);
+    if (round.TimeExpired()) return;
     aleks_animate(&player1);
-    thomas_animate(&player2);
+    thomas_animate(&player2, true);
 
     if (!player1.locked && player1.grounded)
     {
@@ -240,24 +256,26 @@ void Gameplay::Update()
         player2.facing_left = player1.posX < player2.posX;
     }
 
+    for (Player *p : {&player1, &player2}) {
+        Combat::ApplyKnockback(*p, dt);
+        Rectangle box = GetHurtbox(*p);
+        p->posX += std::clamp(box.x, 0.0f, GetScreenWidth() - box.width) - box.x;
+    }
+
     Rectangle a = GetHurtbox(player1);
     Rectangle b = GetHurtbox(player2);
-
-    if (player1.grounded && player2.grounded && CheckCollisionRecs(a, b))
-    {
+    if (player1.grounded && player2.grounded && CheckCollisionRecs(a, b)) {
+        Player &left = a.x < b.x ? player1 : player2;
+        Player &right = a.x < b.x ? player2 : player1;
         float overlap = GetCollisionRec(a, b).width;
-
-        if (a.x < b.x)
-        {
-            player1.posX -= overlap / 2;
-            player2.posX += overlap / 2;
-        }
-        else
-        {
-            player1.posX += overlap / 2;
-            player2.posX -= overlap / 2;
-        }
+        float roomRight = GetScreenWidth() - std::max(a.x + a.width, b.x + b.width);
+        float shift = std::min(std::min(a.x, b.x), std::max(overlap / 2, overlap - roomRight));
+        left.posX -= shift;
+        right.posX += overlap - shift;
     }
+
+    // Resolve both attacks before applying damage so simultaneous KOs count.
+    round.ApplyHits({Combat::Strike(player1, player2), Combat::Strike(player2, player1)});
 }
 
 void Gameplay::Draw()
@@ -313,6 +331,8 @@ void Gameplay::Draw()
     Color boxes_color = CheckCollisionPointRec(GetMousePosition(), boxes_button) ? RED : (show_boxes ? GREEN : LIGHTGRAY);
     DrawText(show_boxes ? "BOXES: ON" : "BOXES: OFF", (int)boxes_button.x + 10, (int)boxes_button.y + 8, 25, boxes_color);
 
+    DrawRectangle(0, 0, GetScreenWidth(), 136, Fade(BLACK, 0.72f));
+    DrawRoundHud(round);
     // round start intro: dark overlay + text, then both fade out
     if (intro_timer < INTRO_HOLD + INTRO_FADE)
     {
@@ -363,6 +383,8 @@ void Gameplay::Draw()
 
         DrawMovesPanel({40, 130, 390, 520}, "P1 - ALEKS", SKYBLUE, ALEKS_MOVES, ALEKS_MOVE_COUNT);
         DrawControlsPanel({(sw - 460) / 2, 130, 460, 240});
+        DrawText("P2   T / F / G / H   Movement", (int)sw / 2 - 205, 405, 22, WHITE);
+        DrawText("J / L   Punch      N / M   Kick", (int)sw / 2 - 205, 440, 22, WHITE);
         DrawMovesPanel({sw - 430, 130, 390, 520}, "P2 - THOMAS", RED, nullptr, 0);
 
         controls_back_button.x = (sw - controls_back_button.width) / 2;
@@ -371,17 +393,31 @@ void Gameplay::Draw()
     }
 
     // forfeit page on top of everything
-    if (forfeited)
+    if (forfeited || Finished())
     {
         int sw = GetScreenWidth();
         int sh = GetScreenHeight();
         DrawRectangle(0, 0, sw, sh, Fade(BLACK, 0.85f));
-        DrawText("MATCH FORFEITED", (sw - MeasureText("MATCH FORFEITED", 70)) / 2, sh / 3, 70, RED);
+        int a = round.GetFighter(0).health, b = round.GetFighter(1).health;
+        const char *title = forfeited ? "MATCH FORFEITED" : a == b ? "DRAW" :
+                            a > b ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!";
+        DrawText(title, (sw - MeasureText(title, 70)) / 2, sh / 3, 70, GOLD);
+        if (Finished()) {
+            replay.x = (sw - replay.width) / 2;
+            replay.y = sh / 2.0f - 30;
+            DrawMenuButton("PLAY AGAIN", replay);
+        }
 
         continue_button.x = (sw - continue_button.width) / 2;
         continue_button.y = sh / 2.0f + 40;
-        DrawMenuButton("CONTINUE", continue_button);
+        DrawMenuButton(Finished() ? "HOME SCREEN" : "CONTINUE", continue_button);
     }
+}
+
+bool Gameplay::HomeClicked() const
+{
+    return Finished() && (IsKeyPressed(KEY_BACKSPACE) ||
+        (CheckCollisionPointRec(GetMousePosition(), continue_button) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)));
 }
 
 bool Gameplay::BackClicked()

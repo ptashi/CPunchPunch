@@ -85,6 +85,11 @@ int main()
             }
         }
 
+        else if (currentScreen == GAMEPLAY && game.HomeClicked())
+        {
+            mapSelect.Reset();
+            currentScreen = HOME;
+        }
         else if (currentScreen == GAMEPLAY && game.BackClicked())
         {
             mapSelect.Reset(); // clear the old map choice

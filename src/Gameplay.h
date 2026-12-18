@@ -3,6 +3,7 @@
 
 #include "Animation.h"
 #include "Player.h"
+#include "Round.h"
 #include "raylib.h"
 #include <vector>
 
@@ -23,6 +24,7 @@ public:
     void Update();
     void Draw();
     void SetBackground(Texture2D new_background); // main sends us the map picked on map select
+    bool HomeClicked() const;
     bool BackClicked();                           // true when continue is clicked on the forfeit page
     void StartRound() { intro_timer = 0.0f; }     // replay the round start intro
 
@@ -33,9 +35,14 @@ private:
     Player player1;
     Player player2;
     Stage stage;
+    Round round;
+    bool Finished() const {
+        return round.TimeExpired() || !round.GetFighter(0).health || !round.GetFighter(1).health;
+    }
+    Rectangle replay = {0, 0, 360, 60};
 
     // pause menu
-    Rectangle pause_button = {20, 20, 140, 40}; // top left corner
+    Rectangle pause_button = {20, 140, 140, 40}; // top left corner
     Rectangle resume_button = {0, 0, 360, 60};  // pause menu buttons, positioned in Draw
     Rectangle controls_button = {0, 0, 360, 60};
     Rectangle quit_button = {0, 0, 360, 60};
@@ -52,7 +59,7 @@ private:
 
     // TESTING ONLY: hurtbox/hitbox toggle, delete these 2 lines when done testing
     bool show_boxes = true;
-    Rectangle boxes_button = {0, 20, 220, 40}; // top right corner, x is set in Update
+    Rectangle boxes_button = {0, 140, 220, 40}; // top right corner, x is set in Update
 
     // test animations
     // Animation animations[ANIM_COUNT];

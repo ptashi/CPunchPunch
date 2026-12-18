@@ -9,6 +9,7 @@ struct Player
 {
     int health = 100;
     bool hit = false;
+    float pushRemaining = 0;
     Rectangle hurtbox  = { 35, 20, 30, 130 };
     Rectangle hurt_crouch = { 40, 65, 60, 85 };
     Rectangle hurt_jump = { 35, 20, 15, 130 };
