@@ -2,7 +2,7 @@
 #define ALEKS_H
 
 #include "Animation.h"
-#include "Combat.h"
+#include "Player.h"
 #include "raylib.h"
 #include <vector>
 
@@ -13,7 +13,7 @@ inline void aleks_sprite(Texture2D *sheet)
     UnloadImage(sprite_sheet);
 };
 
-inline void aleks_init_animations(Player *self, Combat::Keys keys)
+inline void aleks_init_animations(Player *self)
 {
     self->animations[ANIM_IDLE] = {
         .first = 0,
@@ -51,8 +51,15 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .speed = 0.085,
         .duration_left = 0.1,
         .hitboxes = {{}, {60, 40, 55, 15}},
-        .attack = Combat::Move(Combat::LightPunch, keys.lightPunch)
+        .damage = 4,
+        .knockback = LightPush
     };
+
+    auto &medium = self->animations[ANIM_MEDIUM_PUNCH];
+    medium = self->animations[ANIM_LIGHT_PUNCH];
+    medium.speed = 0.115f;
+    medium.damage = 6;
+    medium.knockback = MediumPush;
 
     self->animations[ANIM_HEAVY_PUNCH] = {
         .first = 16,
@@ -63,7 +70,8 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .speed = 0.107,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {70, 40, 60, 15}},
-        .attack = Combat::Move(Combat::HeavyPunch, keys.heavyPunch)
+        .damage = 8,
+        .knockback = HeavyPush
     };
 
     self->animations[ANIM_LIGHT_KICK] = {
@@ -75,7 +83,8 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .speed = 0.106,
         .duration_left = 0.1,
         .hitboxes = {{}, {60, 40, 40, 25}},
-        .attack = Combat::Move(Combat::LightKick, keys.lightKick)
+        .damage = 5,
+        .knockback = LightPush
     };
 
     self->animations[ANIM_HEAVY_KICK] = {
@@ -87,7 +96,8 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .speed = 0.109,
         .duration_left = 0.1,
         .hitboxes = {{}, {75, 75, 35, 35}, {95, 25, 35, 35}},
-        .attack = Combat::Move(Combat::HeavyKick, keys.heavyKick)
+        .damage = 9,
+        .knockback = HeavyPush
     };
 
     self->animations[ANIM_CROUCH] = {
@@ -107,8 +117,9 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .finished = false,
         .speed = 0.085,
         .duration_left = 0.1,
-        .hitboxes = {{}, {55, 85, 55, 15}},
-        .attack = Combat::Move(Combat::LightPunch, keys.lightPunch, Stance::Crouching)
+        .hitboxes = {{}, {55, 35, 55, 15}},
+        .damage = 4,
+        .knockback = LightPush
     };
 
     self->animations[ANIM_CROUCH_HP] = {
@@ -119,8 +130,9 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .finished = false,
         .speed = .107,
         .duration_left = 0.1,
-        .hitboxes = {{}, {70, 85, 55, 15}},
-        .attack = Combat::Move(Combat::HeavyPunch, keys.heavyPunch, Stance::Crouching)
+        .hitboxes = {{}, {70, 35, 55, 15}},
+        .damage = 8,
+        .knockback = HeavyPush
     };
 
     self->animations[ANIM_CROUCH_LK] = {
@@ -132,7 +144,8 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .speed = 0.1,
         .duration_left = 0.1,
         .hitboxes = {{}, {55,110,57,20}},
-        .attack = Combat::Move(Combat::LightKick, keys.lightKick, Stance::Crouching)
+        .damage = 5,
+        .knockback = LightPush
     };
 
     self->animations[ANIM_CROUCH_HK] = {
@@ -144,7 +157,8 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .speed = 0.107,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {55,105,75,25}},
-        .attack = Combat::Move(Combat::HeavyKick, keys.heavyKick, Stance::Crouching)
+        .damage = 9,
+        .knockback = HeavyPush
     };
 
     self->animations[ANIM_JUMP] = {
@@ -165,7 +179,8 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .speed = 0.1,
         .duration_left = 0.1,
         .hitboxes = {{}, {55,85,60,40}},
-        .attack = Combat::Move(Combat::LightKick, keys.lightKick, Stance::Airborne)
+        .damage = 5,
+        .knockback = LightPush
     };
 
     self->animations[ANIM_JUMP_HK] = {
@@ -177,7 +192,8 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .speed = 0.095,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {55,90,75,45}},
-        .attack = Combat::Move(Combat::HeavyKick, keys.heavyKick, Stance::Airborne)
+        .damage = 9,
+        .knockback = HeavyPush
     };
 
     self->animations[ANIM_SPECIAL_1] = {
@@ -189,7 +205,8 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .speed = 0.105,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {55,35,80,65}},
-        .attack = Combat::Move(Combat::HeavyKick, keys.heavyKick, Stance::Command)
+        .damage = 9,
+        .knockback = HeavyPush
     };
 
     self->animations[ANIM_SPECIAL_2] = {
@@ -201,37 +218,16 @@ inline void aleks_init_animations(Player *self, Combat::Keys keys)
         .speed = 0.075,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {}, {55,25,70,90}, {55,25,70,90}},
-        .attack = Combat::Move(Combat::HeavyKick, keys.heavyKick, Stance::Command)
+        .damage = 9,
+        .knockback = HeavyPush
     };
 }
 
-inline void input_buffer_1(Player *self)
-{
-    if (self->input_step_1 > 0)
-    {
-        self->input_timer_1 -= GetFrameTime();
-        if (self->input_timer_1 <= 0)
-        {
-            self->input_step_1 = 0;
-        }
-    }
-};
-
-inline void input_buffer_2(Player *self)
-{
-    if (self->input_step_2 > 0)
-    {
-        self->input_timer_2 -= GetFrameTime();
-        if (self->input_timer_2 <= 0)
-        {
-            self->input_step_2 = 0;
-        }
-    }
-};
-
 inline void aleks_animate(Player *self)
 {
-    self->locked = Combat::Locked(*self);
+    // If enum value of state is greather than or equal to light punch and animation is not finished, locked is set to true and player is not actionable
+    // until action and animation finish.
+    self->locked = self->state >= ANIM_LIGHT_PUNCH && !self->animations[self->state].finished;
     // No input = 0, right arrow key = 1, left arrow key = -1
     self->move_state = IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT);
     // Self explanatory
@@ -284,21 +280,86 @@ inline void aleks_animate(Player *self)
 
     if (!self->locked)
     {
-        if (self->grounded && IsKeyPressed(KEY_UP)) {
+        // jump and jump attacks
+        if (!self->grounded)
+        {
             self->next = ANIM_JUMP;
-        } else if (self->grounded && self->input_step_1 == 3 &&
-                   IsKeyPressed(self->animations[ANIM_SPECIAL_1].attack.key)) {
+            if (IsKeyPressed(KEY_X))
+            {
+                self->next = ANIM_JUMP_LK;
+            }
+            else if (self->input_step_2 == 3 && IsKeyPressed(KEY_C))
+            {
+                // self->animations[ANIM_SPECIAL_2].curr = self->animations[ANIM_SPECIAL_2].first + 3;
+                // self->animations[ANIM_SPECIAL_2].duration_left = self->animations[ANIM_SPECIAL_2].speed;
+                self->next = ANIM_SPECIAL_2;
+                self->input_step_2 = 0;
+            }
+            else if (IsKeyPressed(KEY_C))
+            {
+                self->next = ANIM_JUMP_HK;
+            }
+        }
+        else if (IsKeyPressed(KEY_UP))
+        {
+            self->next = ANIM_JUMP;
+        }
+        // special 1
+        else if (self->input_step_1 == 3 && IsKeyPressed(KEY_C))
+        {
             self->next = ANIM_SPECIAL_1;
             self->input_step_1 = 0;
-        } else if (self->input_step_2 == 3 &&
-                   IsKeyPressed(self->animations[ANIM_SPECIAL_2].attack.key)) {
+        }
+        else if (self->input_step_2 == 3 && IsKeyPressed(KEY_C))
+        {
             self->next = ANIM_SPECIAL_2;
             self->input_step_2 = 0;
-        } else {
-            AnimState fallback = !self->grounded ? ANIM_JUMP :
-                                 self->crouching ? ANIM_CROUCH : ANIM_IDLE;
-            self->next = Combat::Select(*self, fallback);
-            if (self->next == ANIM_IDLE) {
+        }
+        // crouch and crouch attacks
+        else if (self->crouching)
+        {
+            self->next = ANIM_CROUCH;
+            if (IsKeyPressed(KEY_S))
+            {
+                self->next = ANIM_CROUCH_LP;
+            }
+            else if (IsKeyPressed(KEY_D))
+            {
+                self->next = ANIM_CROUCH_HP;
+            }
+            else if (IsKeyPressed(KEY_X))
+            {
+                self->next = ANIM_CROUCH_LK;
+            }
+            else if (IsKeyPressed(KEY_C))
+            {
+                self->next = ANIM_CROUCH_HK;
+            }
+        }
+        // standing attacks
+        else
+        {
+            self->next = ANIM_IDLE;
+            if (IsKeyPressed(KEY_S))
+            {
+                self->next = ANIM_LIGHT_PUNCH;
+            }
+            else if (IsKeyPressed(KEY_A))
+            {
+                self->next = ANIM_MEDIUM_PUNCH;
+            }
+            else if (IsKeyPressed(KEY_D))
+            {
+                self->next = ANIM_HEAVY_PUNCH;
+            }
+            else if (IsKeyPressed(KEY_X))
+            {
+                self->next = ANIM_LIGHT_KICK;
+            }
+            else if (IsKeyPressed(KEY_C))
+            {
+                self->next = ANIM_HEAVY_KICK;
+            } else {
                 if (self->move_state == 1) { // movement
                     if (self->facing_left) self->next = ANIM_WALK_BACK;
                     else self->next = ANIM_WALK_FORWARD;
@@ -310,8 +371,12 @@ inline void aleks_animate(Player *self)
                 }
             }
         }
-        if (Combat::Transition(*self, self->next))
+        // reset animations to first frame
+        if (self->next != self->state || self->next >= ANIM_LIGHT_PUNCH)
         {
+            self->hit = false;
+            self->state = self->next;
+            animation_reset(&self->animations[self->state]);
 
             if (self->state == ANIM_JUMP) { // init jump physics
                 if (self->grounded) {
@@ -385,7 +450,11 @@ inline void aleks_animate(Player *self)
         {
             self->jump_height = 0;
             self->jump_velocity = 0;
-            self->animations[self->state].finished = true;
+            self->animations[ANIM_JUMP].finished = true;
+            self->animations[ANIM_JUMP_HK].finished = true;
+            self->animations[ANIM_JUMP_LK].finished = true;
+            self->animations[ANIM_JUMP_LP].finished = true;
+            self->animations[ANIM_JUMP_HP].finished = true;
         }
     }
 

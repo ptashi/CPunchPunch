@@ -105,28 +105,16 @@ For additional information, refer to the [Raylib documentation](https://www.rayl
 
 Choose an arena, then move within striking range. Each player starts with 100 HP.
 
-| Player | Movement | Light punch | Heavy punch |
-| --- | --- | --- | --- |
-| P1 Aleks | Left / Right arrows | S | D |
-| P2 Thomas | F / H | J | — |
+| Player | Movement | Light | Medium | Heavy |
+| --- | --- | --- | --- | --- |
+| P1 Aleks | Left / Right arrows | S | A | D |
+| P2 Thomas | F / H | J | K | L |
 
 Aleks can also jump with Up, crouch with Down, and kick with X (light) or C (heavy).
 
-Light and heavy punches deal 4 and 8 damage and push the opponent 18 and 96 pixels respectively, limited by the arena edge. Each attack connects at most once.
+Standing punches deal 4, 6, or 8 damage and push the opponent 18, 48, or 96 pixels, limited by the arena edge. Each attack connects at most once.
 
 The round ends at zero HP or after 99 seconds. Higher remaining HP wins, and equal HP means a draw. Click **Play Again** (Enter) for a rematch in the same arena or **Home Screen** (Backspace) to return to the title.
-
-### Adding attacks
-
-Give each supported animation its own sprite frames, timing and frame-relative hitboxes. An empty hitbox marks an inactive frame. Set the animation's attack field using the player's key bindings, for example
-
-```cpp
-.attack = Combat::Move(Combat::LightPunch, keys.lightPunch, Stance::Crouching)
-```
-
-The default stance is standing. Use a shared impact preset or pass a custom pair such as `{7, 30}` for 7 damage and 30 pixels of push. Leave unsupported animations empty. Use `Stance::Command` for moves triggered by a character's input sequence.
-
-Call `Combat::Select` with the movement fallback when unlocked, then use `Combat::Transition` to start the selected animation. Advance the animation each frame. Gameplay resolves both fighters' hits and applies knockback automatically. See Thomas.h for a one-move example.
 
 ## 🏆 Game Modes
 

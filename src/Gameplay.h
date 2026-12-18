@@ -34,4 +34,28 @@ private:
 
 };
 
+inline void input_buffer_1(Player *self)
+{
+    if (self->input_step_1 > 0)
+    {
+        self->input_timer_1 -= GetFrameTime();
+        if (self->input_timer_1 <= 0)
+        {
+            self->input_step_1 = 0;
+        }
+    }
+};
+
+inline void input_buffer_2(Player *self)
+{
+    if (self->input_step_2 > 0)
+    {
+        self->input_timer_2 -= GetFrameTime();
+        if (self->input_timer_2 <= 0)
+        {
+            self->input_step_2 = 0;
+        }
+    }
+};
+
 #endif
