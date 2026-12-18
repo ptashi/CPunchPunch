@@ -7,11 +7,6 @@
 
 struct Player
 {
-    Animation animations[ANIM_COUNT];
-    AnimState state = ANIM_IDLE;
-    AnimState next = ANIM_IDLE;
-
-    
     int health = 100;
     bool hit = false;
     float pushRemaining = 0;
