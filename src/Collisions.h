@@ -3,6 +3,7 @@
 
 #include "Player.h"
 #include "raylib.h"
+#include "Animation.h"
 
 static Rectangle GetHurtbox(const Player &player)
 {
@@ -15,7 +16,7 @@ static Rectangle GetHurtbox(const Player &player)
     }
     if (player.grounded == false) {
         height -= 35;
-    } else if (player.crouching == true) {
+    } else if ((!player.locked && player.crouching) || (player.state >= ANIM_CROUCH_LP && player.state <= ANIM_CROUCH_HK)) {
         height -= 50;
         y += 50;
     }
@@ -30,30 +31,23 @@ static Rectangle GetHurtbox(const Player &player)
 
 static bool GetHitbox(const Player &p, Rectangle &out)
 {
-    int frame = p.animations[p.state].curr - p.animations[p.state].first;
-    float x, y, w, h;   // the box, in sprite-sheet pixels, written facing right
+    const Animation &anim = p.animations[p.state];
+    int frame = anim.curr - anim.first;
+    Rectangle hitbox = anim.hitboxes[frame];
 
-    if (p.state == ANIM_LIGHT_PUNCH && frame == 1) {
-        x = 85; y = 40; w = 50; h = 20;
+    if (hitbox.width <= 0) {
+        return false;
     }
-    else if (p.state == ANIM_HEAVY_PUNCH && frame == 2) {
-        x = 85; y = 40; w = 55; h = 25;
-    }
-    else if (p.state == ANIM_LIGHT_KICK && frame == 1) {
-        x = 80; y = 70; w = 55; h = 25;
-    }
-    else if (p.state == ANIM_HEAVY_KICK && frame == 2) {
-        x = 70; y = 5; w = 65; h = 50;
-    }
-    else {
-        return false;   // not attacking, or not on the active frame
+    if (frame < 0 || frame >= MAX_HITBOXES) {
+        return false;
     }
 
-    // mirror if facing left
+    float x = hitbox.x;
+    float y = hitbox.y;
     if (p.facing_left) {
-        x = 140 - x - w;
+        x = p.width - hitbox.x - hitbox.width;
     }
-    if (p.crouching) {
+    if ((!p.locked && p.crouching) || (p.state >= ANIM_CROUCH_LP && p.state <= ANIM_CROUCH_HK)) {
         y += 50;
     }
 
@@ -61,8 +55,9 @@ static bool GetHitbox(const Player &p, Rectangle &out)
     out = {
         p.posX + p.anchor + x * 2,
         p.posY - p.jump_height + y * 2,
-        w * 2,
-        h * 2
+        hitbox.width * 2,
+        hitbox.height * 2
+
     };
     return true;
 }

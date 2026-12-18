@@ -45,6 +45,7 @@ int main()
             else if (mapSelect.MapChosen())
             {
                 game.SetBackground(mapSelect.GetSelectedTexture()); // send the chosen map to the game
+                game.Reset();
                 currentScreen = GAMEPLAY;
             }
         }

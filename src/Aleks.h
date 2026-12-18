@@ -49,7 +49,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.085,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {60, 40, 55, 15}},
+        .damage = 3.5
+    };
 
     self->animations[ANIM_HEAVY_PUNCH] = {
         .first = 16,
@@ -58,7 +61,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.107,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {}, {70, 40, 60, 15}},
+        .damage = 7.5
+    };
 
     self->animations[ANIM_LIGHT_KICK] = {
         .first = 20,
@@ -67,7 +73,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.106,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {63, 40, 40, 25}},
+        .damage = 5
+    };
 
     self->animations[ANIM_HEAVY_KICK] = {
         .first = 24,
@@ -76,7 +85,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.109,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {75, 75, 35, 35}, {95, 25, 35, 35}},
+        .damage = 9
+    };
 
     self->animations[ANIM_CROUCH] = {
         .first = 29,
@@ -94,7 +106,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.085,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {55, 35, 55, 15}},
+        .damage = 3.5
+    };
 
     self->animations[ANIM_CROUCH_HP] = {
         .first = 36,
@@ -103,7 +118,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = .107,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {70, 35, 55, 15}},
+        .damage = 7.5
+    };
 
     self->animations[ANIM_CROUCH_LK] = {
         .first = 40,
@@ -112,7 +130,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.1,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {70, 40, 37, 20}},
+        .damage = 5
+    };
 
     self->animations[ANIM_CROUCH_HK] = {
         .first = 44,
@@ -121,7 +142,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.107,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {}, {95, 10, 35, 35}},
+        .damage = 9
+    };
 
     self->animations[ANIM_JUMP] = {
         .first = 52,
@@ -139,7 +163,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.1,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {85, 92, 37, 20}},
+        .damage = 5
+    };
 
     self->animations[ANIM_JUMP_HK] = {
         .first = 60,
@@ -148,7 +175,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.095,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {}, {80, 95, 40, 20}},
+        .damage = 9
+    };
 
     self->animations[ANIM_SPECIAL_1] = {
         .first = 64,
@@ -157,7 +187,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.105,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {}, {97, 17, 40, 30}, {70, 50, 40, 30}},
+        .damage = 20
+    };
 
     self->animations[ANIM_SPECIAL_2] = {
         .first = 72,
@@ -166,7 +199,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.075,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {}, {}, {82, 3, 20, 65}, {82, 3, 20, 40}, {105, 13, 20, 65}, {115, 75, 20, 45}},
+        .damage = 15
+    };
 }
 
 inline void aleks_animate(Player *self)
@@ -333,24 +369,17 @@ inline void aleks_animate(Player *self)
                     self->animations[ANIM_JUMP].curr = self->animations[ANIM_JUMP].last; // hold last frame of jump animation while in air
                 }
             }
-            if (self->state == ANIM_SPECIAL_2 && !self->grounded)
-            {
+              if (self->state == ANIM_SPECIAL_2 && !self->grounded) {
                 self->animations[ANIM_SPECIAL_2].curr = self->animations[ANIM_SPECIAL_2].first + 4;
                 self->animations[ANIM_SPECIAL_2].duration_left = self->animations[ANIM_SPECIAL_2].speed;
             }
         }
     }
 
-    if (self->state == ANIM_SPECIAL_2)
-    {
+    if (self->state == ANIM_SPECIAL_2) {
         self->jump_velocity = 350.0f;
         self->velocity = 350.0f;
         self->special2 = true;
-        if (!self->grounded)
-        {
-            self->animations[ANIM_SPECIAL_2].curr = self->animations[ANIM_SPECIAL_2].first + 4;
-            self->animations[ANIM_SPECIAL_2].duration_left = self->animations[ANIM_SPECIAL_2].speed;
-        }
     }
 
     // special 2 jump physics

@@ -1,5 +1,6 @@
 #include "HomePage.h"
 #include "raymath.h"
+#include "raylib.h"
 
 void HomePage::Load()
 {
@@ -75,5 +76,5 @@ void HomePage::Draw()
 
 bool HomePage::StartClicked()
 {
-    return CheckCollisionPointRec(GetMousePosition(), startButton) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    return (CheckCollisionPointRec(GetMousePosition(), startButton) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) || IsKeyPressed(KEY_ENTER);
 }

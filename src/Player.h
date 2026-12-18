@@ -13,7 +13,7 @@ struct Player
     Rectangle hurt_crouch = { 40, 65, 60, 85 };
     Rectangle hurt_jump = { 35, 20, 15, 130 };
 
-    float width;
+    float width = 140;
     float height;
     float velocity = 0;
     float posY = 450;

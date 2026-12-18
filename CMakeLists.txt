@@ -27,6 +27,7 @@ add_executable(CPunchPunch
     src/HomePage.cpp
     src/Gameplay.cpp
     src/MapSelect.cpp
+    src/CharacterSelect.cpp
 )
 
 # Link Raylib

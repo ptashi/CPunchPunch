@@ -4,6 +4,7 @@
 #include "Aleks.h"
 #include "Thomas.h"
 #include "Collisions.h"
+#include "Pema.h"
 
 void Gameplay::Load()
 {
@@ -12,9 +13,12 @@ void Gameplay::Load()
 
     thomas_sprite(&p2_character_sheet);
     thomas_init_animations(&player2);
+}
 
+void Gameplay::Reset()
+{
     player1.posX = 150;
-    player2.posX = 500;
+    player2.posX = 1000;
 }
 
 void Gameplay::Unload()
@@ -88,7 +92,7 @@ void Gameplay::Draw()
         p2_source.width = -p2_source.width;
         player2.anchor = -46 * 2;
     }
-    Rectangle p2_dimensions = {player2.posX + player2.anchor, player2.posY - player2.jump_height, p2_source.width*2, p2_source.height*2};
+    Rectangle p2_dimensions = {player2.posX + player2.anchor, player2.posY - 20 - player2.jump_height, p2_source.width*2, p2_source.height*2};
     DrawTexturePro(p2_character_sheet, p2_source, p2_dimensions, {0, 0}, 0.0f, WHITE);
 
     // draw hurt boxes (testing)
