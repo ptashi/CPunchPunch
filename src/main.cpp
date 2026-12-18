@@ -5,6 +5,7 @@
 #include "GameState.h"
 #include "Gameplay.h"
 #include "CharacterSelect.h"
+#include "BossFight.h"
 
 // keeps track of which screen we are on
 enum Screen
@@ -12,7 +13,8 @@ enum Screen
     HOME,             // homescreen with the logo + start game
     CHARACTER_SELECT, // choosing you character
     MAP_SELECT,       // picking which arena to fight in
-    GAMEPLAY          // the actual fight
+    GAMEPLAY,         // the actual fight
+    BOSS_FIGHT        // 1 player boss fight in the classroom
 };
 
 int main()
@@ -24,22 +26,26 @@ int main()
     CharacterSelect characterSelect; // create our CharacterSelect object
     MapSelect mapSelect;             // create our MapSelect object
     Gameplay game;                   // create Gameplay object
+    BossFight bossFight;             // create BossFight object
     homePage.Load();
     characterSelect.Load();
     mapSelect.Load();
     game.Load();
+    bossFight.Load();
     Screen currentScreen = HOME; // start on the homescreen
+    bool bossMode = false;       // true when 1 PLAYER was picked on the homescreen
 
     while (!WindowShouldClose())
     {
         // homescreen -> character select when start game is clicked
         if (currentScreen == HOME && homePage.StartClicked())
         {
-            characterSelect.SetPlayerCount(homePage.GetMode() == 2 ? 1 : 2); // boss mode = 1 player
-            characterSelect.Reset();                                         // clear any picks from last time
+            bossMode = (homePage.GetMode() == 2);                // 2 = boss mode (1 PLAYER button)
+            characterSelect.SetPlayerCount(bossMode ? 1 : 2);    // boss mode = 1 player
+            characterSelect.Reset();                             // clear any picks from last time
             currentScreen = CHARACTER_SELECT;
         }
-        // character select -> map select once both players picked
+        // character select -> boss fight (1 player) or map select (2 players)
         else if (currentScreen == CHARACTER_SELECT)
         {
             characterSelect.Update();
@@ -49,8 +55,16 @@ int main()
             }
             else if (characterSelect.BothChosen())
             {
-                mapSelect.Reset();
-                currentScreen = MAP_SELECT;
+                if (bossMode)
+                {
+                    bossFight.Start(characterSelect.GetPlayer1()); // straight to the classroom + boss
+                    currentScreen = BOSS_FIGHT;
+                }
+                else
+                {
+                    mapSelect.Reset();
+                    currentScreen = MAP_SELECT;
+                }
             }
         }
         else if (currentScreen == MAP_SELECT)
@@ -75,6 +89,10 @@ int main()
             mapSelect.Reset(); // clear the old map choice
             currentScreen = MAP_SELECT;
         }
+        else if (currentScreen == BOSS_FIGHT && bossFight.BackClicked())
+        {
+            currentScreen = HOME; // quit or continue on the win / lose page goes home
+        }
 
         BeginDrawing(); // telling Raylib we are going to draw a new frame
         ClearBackground(BLUE);
@@ -91,6 +109,11 @@ int main()
         {
             mapSelect.Draw();
         }
+        else if (currentScreen == BOSS_FIGHT)
+        {
+            bossFight.Update();
+            bossFight.Draw();
+        }
         else
         {
             game.Update();
@@ -104,6 +127,7 @@ int main()
     characterSelect.Unload();
     mapSelect.Unload();
     game.Unload();
+    bossFight.Unload();
     CloseWindow();
     return 0;
 }
