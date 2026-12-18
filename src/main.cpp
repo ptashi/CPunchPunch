@@ -7,6 +7,7 @@
 #include "CharacterSelect.h"
 #include "SpecialAudio.h"
 #include "FightAudio.h"
+#include "MusicManager.h"
 #include "BossFight.h"
 
 // keeps track of which screen we are on
@@ -23,7 +24,8 @@ int main()
 {
     InitWindow(1400, 800, "CPunchPunch");
     special_audio_load();
-    fight_audio_load(); 
+    fight_audio_load();
+    music_load();
     SetTargetFPS(60);
 
     HomePage homePage;               // create our HomePage object
@@ -103,6 +105,11 @@ int main()
         {
             currentScreen = HOME; // quit or continue on the win / lose page goes home
         }
+        
+        if (currentScreen == GAMEPLAY)        music_set(MUSIC_LEVEL);
+        else if (currentScreen == BOSS_FIGHT) music_set(MUSIC_BOSS);
+        else                                  music_set(MUSIC_NONE);
+        music_update();      
 
         BeginDrawing(); // telling Raylib we are going to draw a new frame
         ClearBackground(BLUE);
@@ -138,6 +145,7 @@ int main()
     mapSelect.Unload();
     game.Unload();
     bossFight.Unload();
+    music_unload();
     fight_audio_unload();
     special_audio_unload();
     CloseWindow();
