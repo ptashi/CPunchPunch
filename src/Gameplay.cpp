@@ -7,6 +7,7 @@
 #include "RoundHud.h"
 #include "raymath.h"
 #include "Characters.h"
+#include "FightAudio.h"
 // round start intro timing (seconds)
 static const float INTRO_HOLD = 1.5f; // how long "ROUND START" stays fully visible
 static const float INTRO_FADE = 1.0f; // how long it takes to fade out
@@ -156,7 +157,7 @@ static void DrawControlsPanel(Rectangle panel)
 
 void Gameplay::Load()
 {
-    
+    fight_audio_reset();
 }
 
 void Gameplay::SetCharacters(int p1_id, int p2_id)
@@ -171,6 +172,7 @@ void Gameplay::SetCharacters(int p1_id, int p2_id)
 
 void Gameplay::Reset()
 {
+    fight_audio_reset();
     round = Round{};
     player1 = Player{};
     player2 = Player{};
@@ -200,6 +202,8 @@ void Gameplay::Update()
     boxes_button.x = GetScreenWidth() - boxes_button.width - 20;
     if (CheckCollisionPointRec(GetMousePosition(), boxes_button) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         show_boxes = !show_boxes;
+
+    fight_audio_update(GetFrameTime(), Finished(), round.GetFighter(0).health, round.GetFighter(1).health);
 
     if (Finished()) {
         if (IsKeyPressed(KEY_ENTER) || (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
@@ -268,6 +272,9 @@ void Gameplay::Update()
         Rectangle box = GetHurtbox(*p);
         p->posX += std::clamp(box.x, 0.0f, GetScreenWidth() - box.width) - box.x;
     }
+    
+    round.ApplyHits({Combat::Strike(player1, player2), Combat::Strike(player2, player1)});
+    fight_audio_check_health(round.GetFighter(0).health, round.GetFighter(1).health);
 
     Rectangle a = GetHurtbox(player1);
     Rectangle b = GetHurtbox(player2);
@@ -282,7 +289,6 @@ void Gameplay::Update()
     }
 
     // Resolve both attacks before applying damage so simultaneous KOs count.
-    round.ApplyHits({Combat::Strike(player1, player2), Combat::Strike(player2, player1)});
 }
 
 void Gameplay::Draw()

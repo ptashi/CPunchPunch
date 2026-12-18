@@ -176,7 +176,7 @@ inline void thomas_init_animations(Player *self) {
         .speed = 0.07,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {10, 45, 120, 20}, {10, 45, 120, 20}, {10, 45, 120, 20}, {10, 45, 120, 20}, {10, 45, 120, 20}},
-        .damage = 2.5
+        .damage = 3.6
     };
     self->animations[ANIM_BLOCK] = {
         .first = 64,
@@ -372,13 +372,9 @@ inline void thomas_animate(Player *self, bool secondPlayer = false) {
                 self->next = ANIM_HEAVY_KICK;
             } else {
                 if (self->move_state == 1) { // movement
-                    if (self->posX <= 974) {
-                        self->posX += 5.5;
-                    }
+                    self->posX += 5.5;
                 } else if (self->move_state == -1) {
-                    if (self->posX >= -204) {
-                        self->posX -= 5.5;
-                    }
+                    self->posX -= 5.5;
                 }
             }
         }
@@ -409,35 +405,29 @@ inline void thomas_animate(Player *self, bool secondPlayer = false) {
     if (self->state == ANIM_SPECIAL_1 && !self->animations[ANIM_SPECIAL_1].finished) {
         float dt = GetFrameTime();
 
-        float step = 1500.0f * dt;
-        if (self->facing_left) step = -step;
-
-        if (self->animations[ANIM_SPECIAL_1].curr != self->animations[ANIM_SPECIAL_1].first) {
-            float nextX = self->posX + step;
-            if (nextX >= -204 && nextX <= 974) {
-                self->posX = nextX;
-            }
-        }
-
-        self->timer -= dt;
         if (self->timer <= 0) {
             self->animations[ANIM_SPECIAL_1].finished = true;   // dash is over, release the lock
+        } else {
+            float step = 1500.0f * dt;
+            if (self->facing_left) step = -step;
+
+            if (self->animations[ANIM_SPECIAL_1].curr != self->animations[ANIM_SPECIAL_1].first)
+                self->posX += step;
+
+            self->timer -= dt;
         }
     }
     else if (self->state == ANIM_SPECIAL_2 && !self->animations[ANIM_SPECIAL_2].finished) {
         float dt = GetFrameTime();
 
-        float step = 450.0f * dt;
-        if (self->facing_left) step = -step;
-
-        float nextX = self->posX + step;
-        if (nextX >= -204 && nextX <= 974) {
-            self->posX = nextX;
-        }
-        
-        self->timer -= dt;
         if (self->timer <= 0) {
             self->animations[ANIM_SPECIAL_2].finished = true;
+        } else {
+            float step = 450.0f * dt;
+            if (self->facing_left) step = -step;
+
+            self->posX += step;
+            self->timer -= dt;
         }
     }
 
@@ -450,11 +440,7 @@ inline void thomas_animate(Player *self, bool secondPlayer = false) {
         self->jump_height += self->jump_velocity * dt;
 
         // directional jump
-        float nextX = self->posX + self->jump_dir * 6.5f;
-        if (nextX >= -204 && nextX <= 974)
-        {
-            self->posX = nextX;
-        }
+        self->posX += (self->jump_dir * 6.5f);
 
         // land and cancel any attack animations
         if (self->jump_height <= 0)

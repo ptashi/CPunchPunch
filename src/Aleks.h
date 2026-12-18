@@ -213,6 +213,16 @@ inline void aleks_init_animations(Player *self)
         .damage = 15,
         .knockback = 42
     };
+    self->animations[ANIM_HURT] = {
+        .first = 80,
+        .last = 80,
+        .curr = 80,
+        .dir = 1,
+        .finished = false,
+        .stall_last = true,
+        .speed = 0.0,
+        .duration_left = 0.1
+    };
 }
 
 inline void aleks_animate(Player *self, bool secondPlayer = false)
@@ -228,7 +238,7 @@ inline void aleks_animate(Player *self, bool secondPlayer = false)
 
     // If enum value of state is greather than or equal to light punch and animation is not finished, locked is set to true and player is not actionable
     // until action and animation finish.
-    self->locked = self->state >= ANIM_LIGHT_PUNCH && !self->animations[self->state].finished;
+    self->locked = self->state >= ANIM_LIGHT_PUNCH && self->state != ANIM_HURT && !self->animations[self->state].finished;
     // No input = 0, right arrow key = 1, left arrow key = -1
     self->move_state = IsKeyDown(keyRight) - IsKeyDown(keyLeft);
     // Self explanatory
@@ -236,28 +246,39 @@ inline void aleks_animate(Player *self, bool secondPlayer = false)
     self->crouching = IsKeyDown(keyDown) && self->grounded;
     self->stunned = self->hitstun > 0;
 
-    if (self->stunned)
-    {
+    if (self->stunned){
         self->hitstun--;
-        if (self->locked) // was in the middle of an attack, cancel it
+        bool crouch_pose = self->state == ANIM_CROUCH || (self->state >= ANIM_CROUCH_LP && self->state <= ANIM_CROUCH_HK);
+
+        if (self->locked)
+            self->animations[self->state].finished = true; // cancel the attack
+
+        if (crouch_pose)
         {
-            bool crouch_attack = self->state >= ANIM_CROUCH_LP && self->state <= ANIM_CROUCH_HK;
-            self->animations[self->state].finished = true;
-            if (!self->grounded)
+            // crouched players stay in the crouch pose so their hurtbox doesn't change
+            if (self->locked)
             {
-                self->state = ANIM_JUMP; // still airborne, back to the held jump frame
-                animation_reset(&self->animations[ANIM_JUMP]);
-                self->animations[ANIM_JUMP].curr = self->animations[ANIM_JUMP].last;
-            }
-            else if (crouch_attack)
-            {
-                self->state = ANIM_CROUCH; // stay crouched
+                self->state = ANIM_CROUCH;
                 animation_reset(&self->animations[ANIM_CROUCH]);
             }
-            else
-                self->state = ANIM_IDLE;
-            self->next = self->state;
         }
+        else if (self->state != ANIM_HURT)
+        {
+            self->state = ANIM_HURT;
+            animation_reset(&self->animations[ANIM_HURT]);
+        }
+        self->next = self->state;
+    } else if (self->state == ANIM_HURT) // stun is over, leave the hurt pose
+    {
+        if (self->grounded)
+            self->state = ANIM_IDLE;
+        else
+        {
+            self->state = ANIM_JUMP;
+            animation_reset(&self->animations[ANIM_JUMP]);
+            self->animations[ANIM_JUMP].curr = self->animations[ANIM_JUMP].last;
+        }
+        self->next = self->state;
     }
 
     input_buffer_1(self);
@@ -310,7 +331,7 @@ inline void aleks_animate(Player *self, bool secondPlayer = false)
         if (!self->grounded)
         {
             self->next = ANIM_JUMP;
-            if (IsKeyPressed(KEY_X))
+            if (IsKeyPressed(keyX))
             {
                 self->next = ANIM_JUMP_LK;
             }
@@ -385,15 +406,11 @@ inline void aleks_animate(Player *self, bool secondPlayer = false)
                 if (self->move_state == 1) { // movement
                     if (self->facing_left) self->next = ANIM_WALK_BACK;
                     else self->next = ANIM_WALK_FORWARD;
-                    if (self->posX <= 974) {
-                        self->posX += 5.5;
-                    }
+                    self->posX += 5.5;
                 } else if (self->move_state == -1) {
                     if (self->facing_left) self->next = ANIM_WALK_FORWARD;
                     else self->next = ANIM_WALK_BACK;
-                    if (self->posX >= -204) {
-                        self->posX -= 5.5;
-                    }
+                    self->posX -= 5.5;
                 }
             }
         }
@@ -465,11 +482,7 @@ inline void aleks_animate(Player *self, bool secondPlayer = false)
         self->jump_height += self->jump_velocity * dt;
 
         // directional jump
-        float nextX = self->posX + self->jump_dir * 6.5f;
-        if (nextX >= -204 && nextX <= 974)
-        {
-            self->posX = nextX;
-        }
+        self->posX += (self->jump_dir * 6.5f);
 
         // land and cancel any attack animations
         if (self->jump_height <= 0)
@@ -490,13 +503,13 @@ inline void aleks_animate(Player *self, bool secondPlayer = false)
 
 inline Rectangle aleks_animation_frame(Animation *self, int num_frames_per_row, Texture2D image) {
     int x = (self->curr % num_frames_per_row) * (image.width/4);
-    int y = (self->curr / num_frames_per_row) * (image.height/20); // aleks = 20
+    int y = (self->curr / num_frames_per_row) * (image.height/21); // aleks = 20
 
     return (Rectangle) {
         .x = (float)x,
         .y = (float)y,
         .width = (float)image.width/4,
-        .height = (float)image.height/20 // aleks = 20
+        .height = (float)image.height/21 // aleks = 20
     };
 };
 
