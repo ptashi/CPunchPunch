@@ -65,7 +65,8 @@ inline void thomas_init_animations(Player *self) {
         .speed = .095,
         .duration_left = 0.1,
         .hitboxes = {{}, {75, 87, 45, 20}, {80, 50, 45, 25}},
-        .damage = 5
+        .damage = 5,
+        .knockback = 42
     };
     self->animations[ANIM_CROUCH] = {
         .first = 20,
@@ -96,7 +97,8 @@ inline void thomas_init_animations(Player *self) {
         .speed = 0.107,
         .duration_left = 0.1,
         .hitboxes = {{}, {90, 45, 45, 25}},
-        .damage = 5
+        .damage = 5,
+        .knockback = 42
     };
     self->animations[ANIM_CROUCH_LP] = {
         .first = 32,
@@ -118,7 +120,8 @@ inline void thomas_init_animations(Player *self) {
         .speed = 0.095,
         .duration_left = 0.1,
         .hitboxes = {{}, {73, 30, 30, 20}, {93, 30, 30, 20}},
-        .damage = 8
+        .damage = 8,
+        .knockback = 42
     };
     self->animations[ANIM_JUMP] = {
         .first = 40,
@@ -161,7 +164,7 @@ inline void thomas_init_animations(Player *self) {
         .speed = 0.085,
         .duration_left = 0.1,
         .hitboxes = {{}, {40, 75, 100, 25}},
-        .damage = 8
+        .damage = 10
     };
     self->animations[ANIM_SPECIAL_2] = {
         .first = 56,
@@ -169,10 +172,31 @@ inline void thomas_init_animations(Player *self) {
         .curr = 56,
         .dir = 1,
         .finished = false,
+        .super_armor = true,
         .speed = 0.07,
         .duration_left = 0.1,
-        .hitboxes = {{}, {10, 45, 120, 20}, {10, 45, 120, 20}, {10, 45, 120, 20}, {10, 45, 120, 20}, {10, 45, 120, 20}, {10, 45, 120, 20}},
-        .damage = 10
+        .hitboxes = {{}, {}, {10, 45, 120, 20}, {10, 45, 120, 20}, {10, 45, 120, 20}, {10, 45, 120, 20}, {10, 45, 120, 20}},
+        .damage = 2.5
+    };
+    self->animations[ANIM_BLOCK] = {
+        .first = 64,
+        .last = 64,
+        .curr = 64,
+        .dir = 1,
+        .super_armor = true,
+        .stall_last = true,
+        .speed = 0.0,
+        .duration_left = 0.1
+    };
+    self->animations[ANIM_HURT] = {
+        .first = 68,
+        .last = 68,
+        .curr = 68,
+        .dir = 1,
+        .finished = false,
+        .stall_last = true,
+        .speed = 0.0,
+        .duration_left = 0.1
     };
 }
 
@@ -187,12 +211,49 @@ inline void thomas_animate(Player *self, bool secondPlayer = false) {
     const int keyC = secondPlayer ? KEY_M : KEY_C;
     // If enum value of state is greather than or equal to light punch and animation is not finished, locked is set to true and player is not actionable
     // until action and animation finish.
-    self->locked = self->state >= ANIM_LIGHT_PUNCH && !self->animations[self->state].finished;
+    self->locked = self->state >= ANIM_LIGHT_PUNCH && self->state != ANIM_HURT && !self->animations[self->state].finished;
     // No input = 0, right arrow key = 1, left arrow key = -1
     self->move_state = IsKeyDown(keyRIGHT) - IsKeyDown(keyLEFT);
     // Self explanatory
     self->grounded = self->jump_height <= 0;
     self->crouching = IsKeyDown(keyDOWN) && self->grounded;
+    self->stunned = self->hitstun > 0;
+
+    if (self->stunned){
+        self->hitstun--;
+        bool crouch_pose = self->state == ANIM_CROUCH || (self->state >= ANIM_CROUCH_LP && self->state <= ANIM_CROUCH_HK);
+
+        if (self->locked)
+            self->animations[self->state].finished = true; // cancel the attack
+
+        if (crouch_pose)
+        {
+            // crouched players stay in the crouch pose so their hurtbox doesn't change
+            if (self->locked)
+            {
+                self->state = ANIM_CROUCH;
+                animation_reset(&self->animations[ANIM_CROUCH]);
+            }
+        }
+        else if (self->state != ANIM_HURT)
+        {
+            self->state = ANIM_HURT;
+            animation_reset(&self->animations[ANIM_HURT]);
+        }
+        self->next = self->state;
+    }
+    else if (self->state == ANIM_HURT) // stun is over, leave the hurt pose
+    {
+        if (self->grounded)
+            self->state = ANIM_IDLE;
+        else
+        {
+            self->state = ANIM_JUMP;
+            animation_reset(&self->animations[ANIM_JUMP]);
+            self->animations[ANIM_JUMP].curr = self->animations[ANIM_JUMP].last;
+        }
+        self->next = self->state;
+    }
 
     input_buffer_1(self);
     input_buffer_2(self);
@@ -250,7 +311,7 @@ inline void thomas_animate(Player *self, bool secondPlayer = false) {
         }
     }
     
-    if (!self->locked) {
+    if (!self->locked && !self->stunned) {
         if (!self->grounded)
         {
             self->next = ANIM_JUMP;
@@ -407,7 +468,18 @@ inline void thomas_animate(Player *self, bool secondPlayer = false) {
             self->animations[ANIM_JUMP_HP].finished = true;
         }
     }
+
+    // special 1 is a low dash: hurtbox = its hitbox. Otherwise the Player.h default.
+    if (self->state == ANIM_SPECIAL_1 && !self->animations[ANIM_SPECIAL_1].finished)
+        self->hurtbox = self->animations[ANIM_SPECIAL_1].hitboxes[1];
+    else
+        self->hurtbox = {35, 20, 30, 130};
+
+    int prev_frame = self->animations[self->state].curr;
     animation_update(&self->animations[self->state]);
+    // special 2 can hit once per animation frame
+    if (self->state == ANIM_SPECIAL_2 && self->animations[ANIM_SPECIAL_2].curr != prev_frame)
+        self->hit = false;
 }
 
 inline Rectangle thomas_animation_frame(Animation *self, int num_frames_per_row, Texture2D image) {

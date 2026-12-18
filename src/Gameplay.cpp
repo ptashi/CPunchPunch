@@ -6,7 +6,7 @@
 #include "Combat.h"
 #include "RoundHud.h"
 #include "raymath.h"
-#include "FightAudio.h"
+#include "Characters.h"
 // round start intro timing (seconds)
 static const float INTRO_HOLD = 1.5f; // how long "ROUND START" stays fully visible
 static const float INTRO_FADE = 1.0f; // how long it takes to fade out
@@ -36,19 +36,19 @@ static const int KEY_SIZE = 34; // size of one keyboard key icon
 
 // one special move: the inputs in order + its name
 // arrows use names: UP, DOWN, LEFT, RIGHT, UP_LEFT, UP_RIGHT, DOWN_LEFT, DOWN_RIGHT
-struct SpecialMove
-{
-    const char *keys[6];
-    int key_count;
-    const char *name;
-};
+// struct SpecialMove
+// {
+//     const char *keys[6];
+//     int key_count;
+//     const char *name;
+// };
 
 // Aleks' special moves (add more rows here as they get made)
-static const SpecialMove ALEKS_MOVES[] = {
-    {{"DOWN", "DOWN_LEFT", "LEFT", "C"}, 4, "SPINNING HOOK KICK"},
-    {{"RIGHT", "DOWN_RIGHT", "DOWN", "C"}, 4, "JUMPING AXE KICK"},
-};
-static const int ALEKS_MOVE_COUNT = 2;
+// static const SpecialMove ALEKS_MOVES[] = {
+//     {{"DOWN", "DOWN_LEFT", "LEFT", "C"}, 4, "SPINNING HOOK KICK"},
+//     {{"RIGHT", "DOWN_RIGHT", "DOWN", "C"}, 4, "JUMPING AXE KICK"},
+// };
+// static const int ALEKS_MOVE_COUNT = 2;
 
 // draws one keyboard key at (x, y), arrows are drawn as triangles, returns how wide the key was
 static int DrawKeyIcon(const char *key, int x, int y)
@@ -156,15 +156,17 @@ static void DrawControlsPanel(Rectangle panel)
 
 void Gameplay::Load()
 {
-    aleks_sprite(&p1_character_sheet);
-    aleks_init_animations(&player1);
+    
+}
 
-    thomas_sprite(&p2_character_sheet);
-    thomas_init_animations(&player2);
-
-    player1.posX = 150;
-    player2.posX = 500;
-    fight_audio_reset();
+void Gameplay::SetCharacters(int p1_id, int p2_id)
+{
+    if (p1_char) UnloadTexture(p1_character_sheet);
+    if (p2_char) UnloadTexture(p2_character_sheet);
+    p1_char = GetCharacter(p1_id);
+    p2_char = GetCharacter(p2_id);
+    p1_char->load_sprite(&p1_character_sheet);
+    p2_char->load_sprite(&p2_character_sheet);
 }
 
 void Gameplay::Reset()
@@ -172,19 +174,18 @@ void Gameplay::Reset()
     round = Round{};
     player1 = Player{};
     player2 = Player{};
-    aleks_init_animations(&player1);
-    thomas_init_animations(&player2);
+    p1_char->init_animations(&player1);
+    p2_char->init_animations(&player2);
     StartRound();
     player1.posX = 150;
     player2.posX = 1000;
     player2.facing_left = true;
-    fight_audio_reset();
 }
 
 void Gameplay::Unload()
 {
-    UnloadTexture(p1_character_sheet);
-    UnloadTexture(p2_character_sheet);
+    if (p1_char) UnloadTexture(p1_character_sheet);
+    if (p2_char) UnloadTexture(p2_character_sheet);
     // background is not unloaded here, MapSelect unloads it
 }
 
@@ -199,14 +200,13 @@ void Gameplay::Update()
     boxes_button.x = GetScreenWidth() - boxes_button.width - 20;
     if (CheckCollisionPointRec(GetMousePosition(), boxes_button) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         show_boxes = !show_boxes;
-    
-    fight_audio_update(GetFrameTime(), Finished(), round.GetFighter(0).health, round.GetFighter(1).health);
-    
+
     if (Finished()) {
         if (IsKeyPressed(KEY_ENTER) || (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
             CheckCollisionPointRec(GetMousePosition(), replay))) Reset();
         return;
     }
+
     if (forfeited)
         return; // match is over, waiting for continue
 
@@ -248,8 +248,10 @@ void Gameplay::Update()
     float dt = GetFrameTime();
     round.Tick(dt);
     if (round.TimeExpired()) return;
-    aleks_animate(&player1);
-    thomas_animate(&player2, true);
+    // aleks_animate(&player1);
+    // thomas_animate(&player2, true);
+    p1_char->animate(&player1, false);
+    p2_char->animate(&player2, true);
 
     if (!player1.locked && player1.grounded)
     {
@@ -281,9 +283,6 @@ void Gameplay::Update()
 
     // Resolve both attacks before applying damage so simultaneous KOs count.
     round.ApplyHits({Combat::Strike(player1, player2), Combat::Strike(player2, player1)});
-    fight_audio_check_health(round.GetFighter(0).health, round.GetFighter(1).health);
-    
-    
 }
 
 void Gameplay::Draw()
@@ -298,24 +297,44 @@ void Gameplay::Draw()
     DrawText("|| PAUSE", (int)pause_button.x + 10, (int)pause_button.y + 8, 25, pause_color);
 
     // draw players
-    Rectangle p1_source = aleks_animation_frame(&player1.animations[player1.state], 4, p1_character_sheet);
+    // Rectangle p1_source = aleks_animation_frame(&player1.animations[player1.state], 4, p1_character_sheet);
+    // player1.anchor = 0.0;
+    // if (player1.facing_left)
+    // {
+    //     p1_source.width = -p1_source.width;
+    //     player1.anchor = -46 * 2;
+    // }
+    // Rectangle p1_dimensions = {player1.posX + player1.anchor, player1.posY - player1.jump_height, p1_source.width * 2, p1_source.height * 2};
+    // DrawTexturePro(p1_character_sheet, p1_source, p1_dimensions, {0, 0}, 0.0f, WHITE);
+
+    // Rectangle p2_source = thomas_animation_frame(&player2.animations[player2.state], 4, p2_character_sheet);
+    // player2.anchor = 0.0;
+    // if (player2.facing_left)
+    // {
+    //     p2_source.width = -p2_source.width;
+    //     player2.anchor = -46 * 2;
+    // }
+    // Rectangle p2_dimensions = {player2.posX + player2.anchor, player2.posY - 20 - player2.jump_height, p2_source.width * 2, p2_source.height * 2};
+    // DrawTexturePro(p2_character_sheet, p2_source, p2_dimensions, {0, 0}, 0.0f, WHITE);
+        // draw players
+    Rectangle p1_source = p1_char->frame(&player1.animations[player1.state], 4, p1_character_sheet);
     player1.anchor = 0.0;
     if (player1.facing_left)
     {
         p1_source.width = -p1_source.width;
         player1.anchor = -46 * 2;
     }
-    Rectangle p1_dimensions = {player1.posX + player1.anchor, player1.posY - player1.jump_height, p1_source.width * 2, p1_source.height * 2};
+    Rectangle p1_dimensions = {player1.posX + player1.anchor, player1.posY + p1_char->draw_offset_y - player1.jump_height, p1_source.width * 2, p1_source.height * 2};
     DrawTexturePro(p1_character_sheet, p1_source, p1_dimensions, {0, 0}, 0.0f, WHITE);
 
-    Rectangle p2_source = thomas_animation_frame(&player2.animations[player2.state], 4, p2_character_sheet);
+    Rectangle p2_source = p2_char->frame(&player2.animations[player2.state], 4, p2_character_sheet);
     player2.anchor = 0.0;
     if (player2.facing_left)
     {
         p2_source.width = -p2_source.width;
         player2.anchor = -46 * 2;
     }
-    Rectangle p2_dimensions = {player2.posX + player2.anchor, player2.posY - 20 - player2.jump_height, p2_source.width * 2, p2_source.height * 2};
+    Rectangle p2_dimensions = {player2.posX + player2.anchor, player2.posY + p2_char->draw_offset_y - player2.jump_height, p2_source.width * 2, p2_source.height * 2};
     DrawTexturePro(p2_character_sheet, p2_source, p2_dimensions, {0, 0}, 0.0f, WHITE);
 
     // P1 / P2 tags above each player's head
@@ -389,11 +408,11 @@ void Gameplay::Draw()
         DrawRectangle(0, 0, (int)sw, (int)sh, Fade(BLACK, 0.85f));
         DrawText("CONTROLS", (int)(sw - MeasureText("CONTROLS", 60)) / 2, 40, 60, WHITE);
 
-        DrawMovesPanel({40, 130, 390, 520}, "P1 - ALEKS", SKYBLUE, ALEKS_MOVES, ALEKS_MOVE_COUNT);
+        DrawMovesPanel({40, 130, 390, 520}, TextFormat("P1 - %s", p1_char->name), SKYBLUE, p1_char->moves, p1_char->move_count);
         DrawControlsPanel({(sw - 460) / 2, 130, 460, 240});
         DrawText("P2   T / F / G / H   Movement", (int)sw / 2 - 205, 405, 22, WHITE);
         DrawText("J / L   Punch      N / M   Kick", (int)sw / 2 - 205, 440, 22, WHITE);
-        DrawMovesPanel({sw - 430, 130, 390, 520}, "P2 - THOMAS", RED, nullptr, 0);
+        DrawMovesPanel({sw - 430, 130, 390, 520}, TextFormat("P2 - %s", p2_char->name), RED, p2_char->moves, p2_char->move_count);
 
         controls_back_button.x = (sw - controls_back_button.width) / 2;
         controls_back_button.y = sh - 120;

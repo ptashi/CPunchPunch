@@ -84,9 +84,10 @@ int main()
             }
             else if (mapSelect.MapChosen())
             {
+                game.SetCharacters(characterSelect.GetPlayer1(), characterSelect.GetPlayer2());
                 game.Reset();
-                game.SetBackground(mapSelect.GetSelectedTexture()); // send the chosen map to the game
-                game.StartRound();                                  // play the round start intro
+                game.SetBackground(mapSelect.GetSelectedTexture());
+                game.StartRound();
                 currentScreen = GAMEPLAY;
             }
         }

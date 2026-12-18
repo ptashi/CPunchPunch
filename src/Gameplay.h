@@ -15,6 +15,8 @@ struct Stage
     int height = 100;
 };
 
+struct Character; // defined in Characters.h
+
 class Gameplay
 {
 public:
@@ -27,10 +29,13 @@ public:
     bool HomeClicked() const;
     bool BackClicked();                           // true when continue is clicked on the forfeit page
     void StartRound() { intro_timer = 0.0f; }     // replay the round start intro
+    void SetCharacters(int p1_id, int p2_id);
 
 private:
-    Texture2D p1_character_sheet;
-    Texture2D p2_character_sheet;
+    Texture2D p1_character_sheet = {};
+    Texture2D p2_character_sheet = {};
+    const Character *p1_char = nullptr;
+    const Character *p2_char = nullptr;
     Texture2D background = {}; // the arena we are fighting in (owned by MapSelect, dont unload here)
     Player player1;
     Player player2;

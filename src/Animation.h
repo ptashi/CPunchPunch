@@ -16,6 +16,7 @@ struct Animation
     bool looping = false;
     bool idling = false;
     bool finished = true;
+    bool super_armor = false;
     bool stall_last = false;
 
     float speed;
@@ -47,6 +48,8 @@ enum AnimState
     ANIM_JUMP_HK,
     ANIM_SPECIAL_1,
     ANIM_SPECIAL_2,
+    ANIM_BLOCK,
+    ANIM_HURT,
     ANIM_COUNT
 };
 
