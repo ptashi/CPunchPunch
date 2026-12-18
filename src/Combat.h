@@ -7,6 +7,7 @@
 
 namespace Combat {
 enum class Stance { Standing, Crouching, Airborne };
+constexpr int HitstunFrames = 10;
 
 struct Binding {
     AnimState state;
@@ -54,6 +55,12 @@ inline int Strike(Player &attacker, Player &defender)
     attacker.hit = true;
     const auto &move = attacker.animations[attacker.state];
     defender.pushRemaining = attacker.facing_left ? -move.knockback : move.knockback;
+
+    // super armor only counts while that move is still active
+    const auto &defending = defender.animations[defender.state];
+    if (!(defending.super_armor && !defending.finished))
+        defender.hitstun = HitstunFrames;
+
     return static_cast<int>(std::lround(move.damage));
 }
 

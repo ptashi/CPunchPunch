@@ -27,7 +27,10 @@ struct Player
     bool grounded = true;
     bool crouching = false;
     bool facing_left = false;
+    bool stunned = false;
+
     int move_state = 0;
+    int hitstun = 0;
 
     bool special2 = false;
 
