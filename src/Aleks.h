@@ -192,6 +192,7 @@ inline void aleks_init_animations(Player *self)
         .curr = 64,
         .dir = 1,
         .finished = false,
+        .super_armor = true,
         .speed = 0.105,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {97, 17, 40, 30}, {70, 50, 40, 30}},
@@ -205,6 +206,7 @@ inline void aleks_init_animations(Player *self)
         .curr = 72,
         .dir = 1,
         .finished = false,
+        .super_armor = true,
         .speed = 0.075,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {}, {82, 3, 20, 65}, {82, 3, 20, 40}, {105, 13, 20, 65}, {115, 75, 20, 45}},
@@ -213,62 +215,96 @@ inline void aleks_init_animations(Player *self)
     };
 }
 
-inline void aleks_animate(Player *self)
+inline void aleks_animate(Player *self, bool secondPlayer = false)
 {
+    const int keyLeft = secondPlayer ? KEY_F : KEY_LEFT;
+    const int keyRight = secondPlayer ? KEY_H : KEY_RIGHT;
+    const int keyUp = secondPlayer ? KEY_T : KEY_UP;
+    const int keyDown = secondPlayer ? KEY_G : KEY_DOWN;
+    const int keyS = secondPlayer ? KEY_J : KEY_S;
+    const int keyD = secondPlayer ? KEY_L : KEY_D;
+    const int keyX = secondPlayer ? KEY_N : KEY_X;
+    const int keyC = secondPlayer ? KEY_M : KEY_C;
+
     // If enum value of state is greather than or equal to light punch and animation is not finished, locked is set to true and player is not actionable
     // until action and animation finish.
     self->locked = self->state >= ANIM_LIGHT_PUNCH && !self->animations[self->state].finished;
     // No input = 0, right arrow key = 1, left arrow key = -1
-    self->move_state = IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT);
+    self->move_state = IsKeyDown(keyRight) - IsKeyDown(keyLeft);
     // Self explanatory
     self->grounded = self->jump_height <= 0;
-    self->crouching = IsKeyDown(KEY_DOWN) && self->grounded;
+    self->crouching = IsKeyDown(keyDown) && self->grounded;
+    self->stunned = self->hitstun > 0;
+
+    if (self->stunned)
+    {
+        self->hitstun--;
+        if (self->locked) // was in the middle of an attack, cancel it
+        {
+            bool crouch_attack = self->state >= ANIM_CROUCH_LP && self->state <= ANIM_CROUCH_HK;
+            self->animations[self->state].finished = true;
+            if (!self->grounded)
+            {
+                self->state = ANIM_JUMP; // still airborne, back to the held jump frame
+                animation_reset(&self->animations[ANIM_JUMP]);
+                self->animations[ANIM_JUMP].curr = self->animations[ANIM_JUMP].last;
+            }
+            else if (crouch_attack)
+            {
+                self->state = ANIM_CROUCH; // stay crouched
+                animation_reset(&self->animations[ANIM_CROUCH]);
+            }
+            else
+                self->state = ANIM_IDLE;
+            self->next = self->state;
+        }
+    }
 
     input_buffer_1(self);
     input_buffer_2(self);
 
     // Command check for Special 1
     if (self->input_step_1 == 0) {
-        if ((!self->facing_left && IsKeyDown(KEY_DOWN) && !IsKeyDown(KEY_LEFT)) ||
-            (self->facing_left && IsKeyDown(KEY_DOWN) && !IsKeyDown(KEY_RIGHT))) {
+        if ((!self->facing_left && IsKeyDown(keyDown) && !IsKeyDown(keyLeft)) ||
+            (self->facing_left && IsKeyDown(keyDown) && !IsKeyDown(keyRight))) {
             self->input_step_1 = 1;
             self->input_timer_1 = 0.4f;
         }
     } else if (self->input_step_1 == 1) {
-        if ((!self->facing_left && IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_LEFT)) ||
-            (self->facing_left && IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_RIGHT)))  {
+        if ((!self->facing_left && IsKeyDown(keyDown) && IsKeyDown(keyLeft)) ||
+            (self->facing_left && IsKeyDown(keyDown) && IsKeyDown(keyRight)))  {
             self->input_step_1 = 2;
             self->input_timer_1 = 0.4f;
         }
     } else if (self->input_step_1 == 2) {
-        if ((!self->facing_left && !IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_LEFT)) ||
-            (self->facing_left && !IsKeyDown(KEY_DOWN) && IsKeyDown(KEY_RIGHT))) {
+        if ((!self->facing_left && !IsKeyDown(keyDown) && IsKeyDown(keyLeft)) ||
+            (self->facing_left && !IsKeyDown(keyDown) && IsKeyDown(keyRight))) {
             self->input_step_1 = 3;
             self->input_timer_1 = 0.4f;
         }
     }
     // Command check for Special 2
     if (self->input_step_2 == 0) {
-        if ((!self->facing_left && IsKeyDown(KEY_RIGHT) && !IsKeyDown(KEY_DOWN)) ||
-            (self->facing_left && IsKeyDown(KEY_LEFT) && !IsKeyDown(KEY_DOWN))) {
+        if ((!self->facing_left && IsKeyDown(keyRight) && !IsKeyDown(keyDown)) ||
+            (self->facing_left && IsKeyDown(keyLeft) && !IsKeyDown(keyDown))) {
             self->input_step_2 = 1;
             self->input_timer_2 = 0.4f;
         }
     } else if (self->input_step_2 == 1) {
-        if ((!self->facing_left && IsKeyDown(KEY_RIGHT) && IsKeyDown(KEY_DOWN)) ||
-            (self->facing_left && IsKeyDown(KEY_LEFT) && IsKeyDown(KEY_DOWN)))  {
+        if ((!self->facing_left && IsKeyDown(keyRight) && IsKeyDown(keyDown)) ||
+            (self->facing_left && IsKeyDown(keyLeft) && IsKeyDown(keyDown)))  {
             self->input_step_2 = 2;
             self->input_timer_2 = 0.4f;
         }
     } else if (self->input_step_2 == 2) {
-        if ((!self->facing_left && !IsKeyDown(KEY_RIGHT) && IsKeyDown(KEY_DOWN)) ||
-            (self->facing_left && !IsKeyDown(KEY_LEFT) && IsKeyDown(KEY_DOWN))) {
+        if ((!self->facing_left && !IsKeyDown(keyRight) && IsKeyDown(keyDown)) ||
+            (self->facing_left && !IsKeyDown(keyLeft) && IsKeyDown(keyDown))) {
             self->input_step_2 = 3;
             self->input_timer_2 = 0.4f;
         }
     }
 
-    if (!self->locked)
+    if (!self->locked && !self->stunned)
     {
         // jump and jump attacks
         if (!self->grounded)
@@ -278,29 +314,29 @@ inline void aleks_animate(Player *self)
             {
                 self->next = ANIM_JUMP_LK;
             }
-            else if (self->input_step_2 == 3 && IsKeyPressed(KEY_C))
+            else if (self->input_step_2 == 3 && IsKeyPressed(keyC))
             {
                 // self->animations[ANIM_SPECIAL_2].curr = self->animations[ANIM_SPECIAL_2].first + 3;
                 // self->animations[ANIM_SPECIAL_2].duration_left = self->animations[ANIM_SPECIAL_2].speed;
                 self->next = ANIM_SPECIAL_2;
                 self->input_step_2 = 0;
             }
-            else if (IsKeyPressed(KEY_C))
+            else if (IsKeyPressed(keyC))
             {
                 self->next = ANIM_JUMP_HK;
             }
         }
-        else if (IsKeyPressed(KEY_UP))
+        else if (IsKeyPressed(keyUp))
         {
             self->next = ANIM_JUMP;
         }
         // special 1
-        else if (self->input_step_1 == 3 && IsKeyPressed(KEY_C))
+        else if (self->input_step_1 == 3 && IsKeyPressed(keyC))
         {
             self->next = ANIM_SPECIAL_1;
             self->input_step_1 = 0;
         }
-        else if (self->input_step_2 == 3 && IsKeyPressed(KEY_C))
+        else if (self->input_step_2 == 3 && IsKeyPressed(keyC))
         {
             self->next = ANIM_SPECIAL_2;
             self->input_step_2 = 0;
@@ -309,19 +345,19 @@ inline void aleks_animate(Player *self)
         else if (self->crouching)
         {
             self->next = ANIM_CROUCH;
-            if (IsKeyPressed(KEY_S))
+            if (IsKeyPressed(keyS))
             {
                 self->next = ANIM_CROUCH_LP;
             }
-            else if (IsKeyPressed(KEY_D))
+            else if (IsKeyPressed(keyD))
             {
                 self->next = ANIM_CROUCH_HP;
             }
-            else if (IsKeyPressed(KEY_X))
+            else if (IsKeyPressed(keyX))
             {
                 self->next = ANIM_CROUCH_LK;
             }
-            else if (IsKeyPressed(KEY_C))
+            else if (IsKeyPressed(keyC))
             {
                 self->next = ANIM_CROUCH_HK;
             }
@@ -330,19 +366,19 @@ inline void aleks_animate(Player *self)
         else
         {
             self->next = ANIM_IDLE;
-            if (IsKeyPressed(KEY_S))
+            if (IsKeyPressed(keyS))
             {
                 self->next = ANIM_LIGHT_PUNCH;
             }
-            else if (IsKeyPressed(KEY_D))
+            else if (IsKeyPressed(keyD))
             {
                 self->next = ANIM_HEAVY_PUNCH;
             }
-            else if (IsKeyPressed(KEY_X))
+            else if (IsKeyPressed(keyX))
             {
                 self->next = ANIM_LIGHT_KICK;
             }
-            else if (IsKeyPressed(KEY_C))
+            else if (IsKeyPressed(keyC))
             {
                 self->next = ANIM_HEAVY_KICK;
             } else {
