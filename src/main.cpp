@@ -5,6 +5,7 @@
 #include "GameState.h"
 #include "Gameplay.h"
 #include "CharacterSelect.h"
+#include "SpecialAudio.h"
 #include "BossFight.h"
 
 // keeps track of which screen we are on
@@ -20,6 +21,7 @@ enum Screen
 int main()
 {
     InitWindow(1400, 800, "CPunchPunch");
+    special_audio_load();
     SetTargetFPS(60);
 
     HomePage homePage;               // create our HomePage object
@@ -134,6 +136,7 @@ int main()
     mapSelect.Unload();
     game.Unload();
     bossFight.Unload();
+    special_audio_unload();
     CloseWindow();
     return 0;
 }

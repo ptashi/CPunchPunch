@@ -4,6 +4,7 @@
 #include "Animation.h"
 #include "Player.h"
 #include "raylib.h"
+#include "SpecialAudio.h"
 #include <vector>
 
 inline void thomas_sprite(Texture2D *sheet) {
@@ -324,9 +325,11 @@ inline void thomas_animate(Player *self, bool secondPlayer = false) {
             self->state = self->next;
             if (self->state == ANIM_SPECIAL_1) {
                 self->timer = 0.3f;
+                PlaySound(thomas_special1_sfx);
             }
             if (self->state == ANIM_SPECIAL_2) {
                 self->timer = 0.56f;
+                PlaySound(thomas_special2_sfx); 
             }
             self->hit = false;
             animation_reset(&self->animations[self->state]);
