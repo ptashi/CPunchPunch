@@ -6,6 +6,7 @@
 #include "Gameplay.h"
 #include "CharacterSelect.h"
 #include "SpecialAudio.h"
+#include "FightAudio.h"
 #include "BossFight.h"
 
 // keeps track of which screen we are on
@@ -22,6 +23,7 @@ int main()
 {
     InitWindow(1400, 800, "CPunchPunch");
     special_audio_load();
+    fight_audio_load(); 
     SetTargetFPS(60);
 
     HomePage homePage;               // create our HomePage object
@@ -136,6 +138,7 @@ int main()
     mapSelect.Unload();
     game.Unload();
     bossFight.Unload();
+    fight_audio_unload();
     special_audio_unload();
     CloseWindow();
     return 0;

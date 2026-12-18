@@ -6,6 +6,7 @@
 #include "Combat.h"
 #include "RoundHud.h"
 #include "raymath.h"
+#include "FightAudio.h"
 // round start intro timing (seconds)
 static const float INTRO_HOLD = 1.5f; // how long "ROUND START" stays fully visible
 static const float INTRO_FADE = 1.0f; // how long it takes to fade out
@@ -163,6 +164,7 @@ void Gameplay::Load()
 
     player1.posX = 150;
     player2.posX = 500;
+    fight_audio_reset();
 }
 
 void Gameplay::Reset()
@@ -176,6 +178,7 @@ void Gameplay::Reset()
     player1.posX = 150;
     player2.posX = 1000;
     player2.facing_left = true;
+    fight_audio_reset();
 }
 
 void Gameplay::Unload()
@@ -196,7 +199,9 @@ void Gameplay::Update()
     boxes_button.x = GetScreenWidth() - boxes_button.width - 20;
     if (CheckCollisionPointRec(GetMousePosition(), boxes_button) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         show_boxes = !show_boxes;
-
+    
+    fight_audio_update(GetFrameTime(), Finished(), round.GetFighter(0).health, round.GetFighter(1).health);
+    
     if (Finished()) {
         if (IsKeyPressed(KEY_ENTER) || (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
             CheckCollisionPointRec(GetMousePosition(), replay))) Reset();
@@ -276,6 +281,9 @@ void Gameplay::Update()
 
     // Resolve both attacks before applying damage so simultaneous KOs count.
     round.ApplyHits({Combat::Strike(player1, player2), Combat::Strike(player2, player1)});
+    fight_audio_check_health(round.GetFighter(0).health, round.GetFighter(1).health);
+    
+    
 }
 
 void Gameplay::Draw()
