@@ -4,6 +4,7 @@
 #include "Animation.h"
 #include "Player.h"
 #include "raylib.h"
+#include "SpecialAudio.h"
 #include <vector>
 
 inline void aleks_sprite(Texture2D *sheet)
@@ -358,7 +359,10 @@ inline void aleks_animate(Player *self)
         {
             self->state = self->next;
             animation_reset(&self->animations[self->state]);
-
+            
+            if (self->state == ANIM_SPECIAL_1) PlaySound(aleks_special1_sfx);
+            if (self->state == ANIM_SPECIAL_2) PlaySound(aleks_special2_sfx);
+            
             if (self->state == ANIM_JUMP) { // init jump physics
                 if (self->grounded) {
                     self->jump_velocity = 1320.0f;
