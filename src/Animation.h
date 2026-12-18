@@ -6,7 +6,15 @@
 
 const int MAX_HITBOXES = 16;
 
-constexpr float LightPush = 18, MediumPush = 48, HeavyPush = 96;
+enum class Stance { Standing, Crouching, Airborne, Command };
+
+struct Attack
+{
+    int damage = 0;
+    float knockback = 0;
+    int key = 0;
+    Stance stance = Stance::Standing;
+};
 
 struct Animation
 {
@@ -24,8 +32,7 @@ struct Animation
     float duration_left;
 
     Rectangle hitboxes[MAX_HITBOXES] = {};
-    int damage = 0;
-    float knockback = 0;
+    Attack attack{};
 };
 
 enum AnimState

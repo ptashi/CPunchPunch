@@ -5,14 +5,14 @@
 #include "raylib.h"
 #include "Animation.h"
 
-static Rectangle GetHurtbox(const Player &player)
+inline Rectangle GetHurtbox(const Player &player)
 {
     float x = player.hurtbox.x;
     float y = player.hurtbox.y;
     float height = player.hurtbox.height;
 
     if (player.facing_left) {
-        x = 140 - player.hurtbox.x - player.hurtbox.width;   // mirror it, because the sprite is flipped
+        x = player.width - player.hurtbox.x - player.hurtbox.width;   // mirror it, because the sprite is flipped
     }
     if (player.grounded == false) {
         height -= 35;
@@ -29,7 +29,7 @@ static Rectangle GetHurtbox(const Player &player)
     };
 }
 
-static bool GetHitbox(const Player &p, Rectangle &out)
+inline bool GetHitbox(const Player &p, Rectangle &out)
 {
     const Animation &anim = p.animations[p.state];
     int frame = anim.curr - anim.first;
@@ -44,7 +44,6 @@ static bool GetHitbox(const Player &p, Rectangle &out)
     if (p.facing_left) {
         x = p.width - hitbox.x - hitbox.width;
     }
-    if (p.state == ANIM_CROUCH_LP || p.state == ANIM_CROUCH_HP) y += 50;
 
     // convert to screen position (scale 2, follow the player)
     out = {

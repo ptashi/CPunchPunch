@@ -33,3 +33,8 @@ add_executable(CPunchPunch
 
 # Link Raylib
 target_link_libraries(CPunchPunch PRIVATE raylib) #	connects your game to Raylib
+
+# Build explicitly with cmake --build build --target CombatTests
+add_executable(CombatTests EXCLUDE_FROM_ALL tests/CombatTests.cpp src/Round.cpp)
+target_include_directories(CombatTests PRIVATE src)
+target_link_libraries(CombatTests PRIVATE raylib)

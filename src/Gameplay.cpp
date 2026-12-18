@@ -3,13 +3,15 @@
 #include "raylib.h"
 #include "Aleks.h"
 #include "Thomas.h"
-#include "Collisions.h"
+#include "Combat.h"
 
 #include "RoundHud.h"
 #include <algorithm>
 #include <cmath>
 
 namespace {
+constexpr Combat::Keys p1Keys{KEY_S, KEY_A, KEY_D, KEY_X, KEY_C};
+constexpr Combat::Keys p2Keys{KEY_J, KEY_K, KEY_L, KEY_N, KEY_M};
 bool Clicked(Rectangle button)
 {
     return CheckCollisionPointRec(GetMousePosition(), button) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
@@ -27,23 +29,9 @@ void DrawButton(Rectangle button, const char *label)
 void MovePlayer(Player &player, float dt)
 {
     player.anchor = player.facing_left ? -92 : 0;
-    float step = std::clamp(player.pushRemaining, -600*dt, 600*dt);
-    player.posX += step;
-    player.pushRemaining -= step;
+    Combat::ApplyKnockback(player, dt);
     Rectangle box = GetHurtbox(player);
     player.posX += std::clamp(box.x, 0.0f, GetScreenWidth() - box.width) - box.x;
-}
-
-int Strike(Player &attacker, Player &defender)
-{
-    Rectangle hitbox;
-    if (attacker.hit || !GetHitbox(attacker, hitbox) ||
-        !CheckCollisionRecs(hitbox, GetHurtbox(defender))) return 0;
-
-    attacker.hit = true;
-    const Animation &attack = attacker.animations[attacker.state];
-    defender.pushRemaining = attacker.facing_left ? -attack.knockback : attack.knockback;
-    return attack.damage;
 }
 
 void DrawPlayer(const Player &player, Texture2D sheet, Rectangle source)
@@ -67,8 +55,8 @@ void Gameplay::Reset()
     round = Round{};
     player1 = Player{};
     player2 = Player{};
-    aleks_init_animations(&player1);
-    thomas_init_animations(&player2);
+    aleks_init_animations(&player1, p1Keys);
+    thomas_init_animations(&player2, p2Keys);
     player1.posX = 250;
     player2.posX = 950;
     player2.facing_left = true;
@@ -123,7 +111,7 @@ void Gameplay::Update()
     }
 
     // Resolve both attacks before applying damage so simultaneous KOs count.
-    round.ApplyHits({Strike(player1, player2), Strike(player2, player1)});
+    round.ApplyHits({Combat::Strike(player1, player2), Combat::Strike(player2, player1)});
 }
 
 void Gameplay::Draw()
@@ -140,8 +128,8 @@ void Gameplay::Draw()
     DrawRoundHud(round);
     if (!Finished()) {
         DrawButton(back_button, "BACK");
-        DrawText("P1   Arrows   S / A / D", 200, 148, 20, WHITE);
-        DrawText("P2   F H   J / K / L", 975, 148, 20, WHITE);
+        DrawText("P1   Arrows   S / D / X / C", 200, 148, 20, WHITE);
+        DrawText("P2   F H   J", 975, 148, 20, WHITE);
         return;
     }
 
