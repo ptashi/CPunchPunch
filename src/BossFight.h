@@ -36,7 +36,7 @@ private:
     {
         bool active = false;
         int type = 0;
-        float cx = 0; // center x, also where the warning marker sits
+        float cx = 0; // center x
         float y = 0;  // top of the falling text
     };
 
@@ -47,7 +47,7 @@ private:
     Texture2D bossTex[B_COUNT] = {};
     Texture2D dogTex[DOG_FRAMES] = {};
     Texture2D skyTex[SKY_TYPES] = {};
-    Texture2D background = {}; // owned by this class, unloaded in Unload
+    Texture2D background = {}; 
     Texture2D playerSheet = {};
     bool sheetLoaded = false;
 

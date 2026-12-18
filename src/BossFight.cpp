@@ -4,7 +4,7 @@
 #include "Thomas.h"
 #include "Collisions.h"
 
-// ---------- SETTINGS: change these to tune the fight ----------
+// SETTINGS
 static const char *CLASSROOM_BACKGROUND = "assets/backgrounds/classroom-background.png"; // the classroom
 static const char *BOSS_NAME = "THE BOSS";
 static const float BOSS_MAX_HEALTH = 200;
@@ -14,23 +14,23 @@ static const int HEAVY_DAMAGE = 8;
 static const int DOG_DAMAGE = 12; // damage the boss does to the player
 static const int SKY_DAMAGE = 10;
 
-static const float GROUND_Y = 750; // where the fighters' feet are
+static const float GROUND_Y = 750; // where the feet are for players
 static const float BOSS_SCALE = 4.0f;
-static const float BOSS_X = 868; // top left of the 128x128 boss picture (right side of the screen)
+static const float BOSS_X = 868; // boss positon
 static const float BOSS_Y = 254;
 
 static const float DOG_SCALE = 0.4f;
-static const float DOG_GROWL = 0.5f; // the dog stands and growls this long before it runs
+static const float DOG_GROWL = 0.5f; // dog
 static const float DOG_SPEED = 480;
 
 static const float SKY_SPEED = 650;
-static const float SKY_GAP = 0.9f; // seconds between sky attacks while he itches
+static const float SKY_GAP = 0.9f; // itches and sky attack happens
 
 static const float INTRO_HOLD = 1.5f;
 static const float INTRO_FADE = 1.0f;
 
 static const char *SKY_FILES[6] = {"semicolon", "cpp", "brackets", "class_dog", "optimize", "ugly_code"};
-static const float SKY_SCALE[6] = {4.0f, 1.6f, 1.6f, 1.6f, 1.6f, 1.6f}; // the semicolon is tiny so it is drawn bigger
+static const float SKY_SCALE[6] = {4.0f, 1.6f, 1.6f, 1.6f, 1.6f, 1.6f}; 
 
 static const int LINE_COUNT = 5;
 static const char *BOSS_LINES[LINE_COUNT] = {
@@ -40,7 +40,7 @@ static const char *BOSS_LINES[LINE_COUNT] = {
     "Segmentation fault. Core dumped.",
     "Office hours are over."};
 
-// ---------- helpers ----------
+// HELPERS
 
 // converts a rectangle measured on the 128x128 boss picture to a screen rectangle
 static Rectangle BossArea(float x, float y, float w, float h)
@@ -72,7 +72,7 @@ static void DrawHealthBar(Rectangle r, float percent, Color fill, const char *la
     DrawRectangleLinesEx(r, 3, WHITE);
 }
 
-// ---------- setup ----------
+// SETUP
 
 void BossFight::Load()
 {
@@ -141,7 +141,7 @@ void BossFight::Start(int fighter)
     EnterState(BOSS_IDLE, 3.0f); // idles for a while before doing anything
 }
 
-// ---------- boss brain ----------
+// BOSS
 
 void BossFight::EnterState(BossState next, float duration)
 {
@@ -224,7 +224,7 @@ int BossFight::BossFrameIndex() const
     }
 }
 
-// ---------- dog ----------
+// DOG FOR MOVE
 
 void BossFight::SpawnDog()
 {
@@ -258,7 +258,7 @@ void BossFight::UpdateDog(float dt, Rectangle me)
 
     if (dog.knocked)
     {
-        // the player hit it: it gets thrown back and fades out, no damage
+        // the player hit it
         dog.x += dog.vx * dt;
         dog.offY += dog.vy * dt;
         dog.vy += 1800 * dt;
@@ -280,7 +280,7 @@ void BossFight::UpdateDog(float dt, Rectangle me)
     }
 }
 
-// ---------- sky attacks ----------
+// SKY ATTACK
 
 Rectangle BossFight::SkyRect(const Sky &s) const
 {
@@ -331,7 +331,7 @@ void BossFight::UpdateSky(float dt, Rectangle me)
     }
 }
 
-// ---------- player attacks ----------
+// PLAYER ATTACKS
 
 void BossFight::HandlePlayerAttack()
 {
@@ -363,7 +363,7 @@ void BossFight::HandlePlayerAttack()
     }
 }
 
-// ---------- main update / draw ----------
+// BUTTONS
 
 void BossFight::Update()
 {
@@ -444,7 +444,7 @@ void BossFight::Draw()
         bossTint = GRAY;
     DrawTextureEx(bossTex[bossFrame], {BOSS_X, BOSS_Y}, 0, BOSS_SCALE, bossTint);
 
-    // speech bubble while he talks
+    // speech bubble
     if (bossState == BOSS_TALK && result == RESULT_NONE)
     {
         const char *line = BOSS_LINES[talkLine];
