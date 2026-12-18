@@ -2,6 +2,7 @@
 
 #include "Collisions.h"
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 
 namespace Combat {
@@ -53,7 +54,7 @@ inline int Strike(Player &attacker, Player &defender)
     attacker.hit = true;
     const auto &move = attacker.animations[attacker.state];
     defender.pushRemaining = attacker.facing_left ? -move.knockback : move.knockback;
-    return move.damage;
+    return static_cast<int>(std::lround(move.damage));
 }
 
 inline void ApplyKnockback(Player &player, float dt)

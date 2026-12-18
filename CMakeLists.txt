@@ -24,9 +24,11 @@ FetchContent_MakeAvailable(raylib)
 # Create game executable
 add_executable(CPunchPunch
     src/main.cpp
+    src/HomePage.cpp
     src/Gameplay.cpp
     src/MapSelect.cpp
-    src/HomePage.cpp
+    src/CharacterSelect.cpp
+    src/BossFight.cpp
     src/Round.cpp
     src/RoundHud.cpp
 )

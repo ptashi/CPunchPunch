@@ -6,8 +6,6 @@
 
 const int MAX_HITBOXES = 16;
 
-constexpr float LightPush = 18, MediumPush = 48, HeavyPush = 96;
-
 struct Animation
 {
     int first; // first frame of animation
@@ -24,8 +22,8 @@ struct Animation
     float duration_left;
 
     Rectangle hitboxes[MAX_HITBOXES] = {};
-    int damage = 0;
-    float knockback = 0;
+    float damage = 0;
+    float knockback = 18;
 };
 
 enum AnimState
@@ -49,7 +47,6 @@ enum AnimState
     ANIM_JUMP_HK,
     ANIM_SPECIAL_1,
     ANIM_SPECIAL_2,
-    ANIM_MEDIUM_PUNCH,
     ANIM_COUNT
 };
 

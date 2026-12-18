@@ -105,14 +105,12 @@ For additional information, refer to the [Raylib documentation](https://www.rayl
 
 Choose an arena, then move within striking range. Each player starts with 100 HP.
 
-| Player | Movement | Light | Medium | Heavy |
+| Player | Left / Right | Jump / Crouch | Light / Heavy punch | Light / Heavy kick |
 | --- | --- | --- | --- | --- |
-| P1 Aleks | Left / Right arrows | S | A | D |
-| P2 Thomas | F / H | J | K | L |
+| P1 Aleks | Left / Right arrows | Up / Down arrows | S / D | X / C |
+| P2 Thomas | F / H | T / G | J / L | N / M |
 
-Aleks can also jump with Up, crouch with Down, and kick with X (light) or C (heavy).
-
-Standing punches deal 4, 6, or 8 damage and push the opponent 18, 48, or 96 pixels, limited by the arena edge. Each attack connects at most once.
+Each attack connects at most once. Standing punches deal 4 or 8 damage and push the opponent 18 or 42 pixels, limited by the arena edge.
 
 The round ends at zero HP or after 99 seconds. Higher remaining HP wins, and equal HP means a draw. Click **Play Again** (Enter) for a rematch in the same arena or **Home Screen** (Backspace) to return to the title.
 

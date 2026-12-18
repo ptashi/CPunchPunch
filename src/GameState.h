@@ -1,3 +1,9 @@
-#pragma once
+#ifndef GAMESTATE_H
+#define GAMESTATE_H
 
-enum Screen { HOME, MAP_SELECT, GAMEPLAY };
+enum class GameState {
+    HOME,
+    PLAYING
+};
+
+#endif

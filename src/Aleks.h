@@ -51,15 +51,8 @@ inline void aleks_init_animations(Player *self)
         .speed = 0.085,
         .duration_left = 0.1,
         .hitboxes = {{}, {60, 40, 55, 15}},
-        .damage = 4,
-        .knockback = LightPush
+        .damage = 3.5
     };
-
-    auto &medium = self->animations[ANIM_MEDIUM_PUNCH];
-    medium = self->animations[ANIM_LIGHT_PUNCH];
-    medium.speed = 0.115f;
-    medium.damage = 6;
-    medium.knockback = MediumPush;
 
     self->animations[ANIM_HEAVY_PUNCH] = {
         .first = 16,
@@ -70,8 +63,8 @@ inline void aleks_init_animations(Player *self)
         .speed = 0.107,
         .duration_left = 0.1,
         .hitboxes = {{}, {}, {70, 40, 60, 15}},
-        .damage = 8,
-        .knockback = HeavyPush
+        .damage = 7.5,
+        .knockback = 42
     };
 
     self->animations[ANIM_LIGHT_KICK] = {
@@ -82,9 +75,8 @@ inline void aleks_init_animations(Player *self)
         .finished = false,
         .speed = 0.106,
         .duration_left = 0.1,
-        .hitboxes = {{}, {60, 40, 40, 25}},
-        .damage = 5,
-        .knockback = LightPush
+        .hitboxes = {{}, {63, 40, 40, 25}},
+        .damage = 5
     };
 
     self->animations[ANIM_HEAVY_KICK] = {
@@ -97,7 +89,7 @@ inline void aleks_init_animations(Player *self)
         .duration_left = 0.1,
         .hitboxes = {{}, {75, 75, 35, 35}, {95, 25, 35, 35}},
         .damage = 9,
-        .knockback = HeavyPush
+        .knockback = 42
     };
 
     self->animations[ANIM_CROUCH] = {
@@ -118,8 +110,7 @@ inline void aleks_init_animations(Player *self)
         .speed = 0.085,
         .duration_left = 0.1,
         .hitboxes = {{}, {55, 35, 55, 15}},
-        .damage = 4,
-        .knockback = LightPush
+        .damage = 3.5
     };
 
     self->animations[ANIM_CROUCH_HP] = {
@@ -131,8 +122,8 @@ inline void aleks_init_animations(Player *self)
         .speed = .107,
         .duration_left = 0.1,
         .hitboxes = {{}, {70, 35, 55, 15}},
-        .damage = 8,
-        .knockback = HeavyPush
+        .damage = 7.5,
+        .knockback = 42
     };
 
     self->animations[ANIM_CROUCH_LK] = {
@@ -143,9 +134,8 @@ inline void aleks_init_animations(Player *self)
         .finished = false,
         .speed = 0.1,
         .duration_left = 0.1,
-        .hitboxes = {{}, {55,110,57,20}},
-        .damage = 5,
-        .knockback = LightPush
+        .hitboxes = {{}, {70, 40, 37, 20}},
+        .damage = 5
     };
 
     self->animations[ANIM_CROUCH_HK] = {
@@ -156,9 +146,9 @@ inline void aleks_init_animations(Player *self)
         .finished = false,
         .speed = 0.107,
         .duration_left = 0.1,
-        .hitboxes = {{}, {}, {55,105,75,25}},
+        .hitboxes = {{}, {}, {95, 10, 35, 35}},
         .damage = 9,
-        .knockback = HeavyPush
+        .knockback = 42
     };
 
     self->animations[ANIM_JUMP] = {
@@ -178,9 +168,8 @@ inline void aleks_init_animations(Player *self)
         .finished = false,
         .speed = 0.1,
         .duration_left = 0.1,
-        .hitboxes = {{}, {55,85,60,40}},
-        .damage = 5,
-        .knockback = LightPush
+        .hitboxes = {{}, {85, 92, 37, 20}},
+        .damage = 5
     };
 
     self->animations[ANIM_JUMP_HK] = {
@@ -191,9 +180,9 @@ inline void aleks_init_animations(Player *self)
         .finished = false,
         .speed = 0.095,
         .duration_left = 0.1,
-        .hitboxes = {{}, {}, {55,90,75,45}},
+        .hitboxes = {{}, {}, {80, 95, 40, 20}},
         .damage = 9,
-        .knockback = HeavyPush
+        .knockback = 42
     };
 
     self->animations[ANIM_SPECIAL_1] = {
@@ -204,9 +193,9 @@ inline void aleks_init_animations(Player *self)
         .finished = false,
         .speed = 0.105,
         .duration_left = 0.1,
-        .hitboxes = {{}, {}, {55,35,80,65}},
-        .damage = 9,
-        .knockback = HeavyPush
+        .hitboxes = {{}, {}, {97, 17, 40, 30}, {70, 50, 40, 30}},
+        .damage = 20,
+        .knockback = 42
     };
 
     self->animations[ANIM_SPECIAL_2] = {
@@ -217,9 +206,9 @@ inline void aleks_init_animations(Player *self)
         .finished = false,
         .speed = 0.075,
         .duration_left = 0.1,
-        .hitboxes = {{}, {}, {}, {55,25,70,90}, {55,25,70,90}},
-        .damage = 9,
-        .knockback = HeavyPush
+        .hitboxes = {{}, {}, {}, {82, 3, 20, 65}, {82, 3, 20, 40}, {105, 13, 20, 65}, {115, 75, 20, 45}},
+        .damage = 15,
+        .knockback = 42
     };
 }
 
@@ -344,10 +333,6 @@ inline void aleks_animate(Player *self)
             {
                 self->next = ANIM_LIGHT_PUNCH;
             }
-            else if (IsKeyPressed(KEY_A))
-            {
-                self->next = ANIM_MEDIUM_PUNCH;
-            }
             else if (IsKeyPressed(KEY_D))
             {
                 self->next = ANIM_HEAVY_PUNCH;
@@ -363,19 +348,23 @@ inline void aleks_animate(Player *self)
                 if (self->move_state == 1) { // movement
                     if (self->facing_left) self->next = ANIM_WALK_BACK;
                     else self->next = ANIM_WALK_FORWARD;
-                    self->posX += 5.5;
+                    if (self->posX <= 974) {
+                        self->posX += 5.5;
+                    }
                 } else if (self->move_state == -1) {
                     if (self->facing_left) self->next = ANIM_WALK_FORWARD;
                     else self->next = ANIM_WALK_BACK;
-                    self->posX -= 5.5;
+                    if (self->posX >= -204) {
+                        self->posX -= 5.5;
+                    }
                 }
             }
         }
         // reset animations to first frame
         if (self->next != self->state || self->next >= ANIM_LIGHT_PUNCH)
         {
-            self->hit = false;
             self->state = self->next;
+            self->hit = false;
             animation_reset(&self->animations[self->state]);
 
             if (self->state == ANIM_JUMP) { // init jump physics
@@ -388,24 +377,17 @@ inline void aleks_animate(Player *self)
                     self->animations[ANIM_JUMP].curr = self->animations[ANIM_JUMP].last; // hold last frame of jump animation while in air
                 }
             }
-            if (self->state == ANIM_SPECIAL_2 && !self->grounded)
-            {
+              if (self->state == ANIM_SPECIAL_2 && !self->grounded) {
                 self->animations[ANIM_SPECIAL_2].curr = self->animations[ANIM_SPECIAL_2].first + 4;
                 self->animations[ANIM_SPECIAL_2].duration_left = self->animations[ANIM_SPECIAL_2].speed;
             }
         }
     }
 
-    if (self->state == ANIM_SPECIAL_2)
-    {
+    if (self->state == ANIM_SPECIAL_2) {
         self->jump_velocity = 350.0f;
         self->velocity = 350.0f;
         self->special2 = true;
-        if (!self->grounded)
-        {
-            self->animations[ANIM_SPECIAL_2].curr = self->animations[ANIM_SPECIAL_2].first + 4;
-            self->animations[ANIM_SPECIAL_2].duration_left = self->animations[ANIM_SPECIAL_2].speed;
-        }
     }
 
     // special 2 jump physics
@@ -443,7 +425,11 @@ inline void aleks_animate(Player *self)
         self->jump_height += self->jump_velocity * dt;
 
         // directional jump
-        self->posX += self->jump_dir * 6.5f;
+        float nextX = self->posX + self->jump_dir * 6.5f;
+        if (nextX >= -204 && nextX <= 974)
+        {
+            self->posX = nextX;
+        }
 
         // land and cancel any attack animations
         if (self->jump_height <= 0)
@@ -459,6 +445,7 @@ inline void aleks_animate(Player *self)
     }
 
     animation_update(&self->animations[self->state]);
+
 }
 
 inline Rectangle aleks_animation_frame(Animation *self, int num_frames_per_row, Texture2D image) {

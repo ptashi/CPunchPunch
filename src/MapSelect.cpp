@@ -69,6 +69,10 @@ void MapSelect::Update()
     // Backspace goes back to the home page (ESC closes the window in raylib by default)
     if (IsKeyPressed(KEY_BACKSPACE))
         backPressed = true;
+
+    // clicking the back button also goes back
+    if (CheckCollisionPointRec(GetMousePosition(), backButton) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        backPressed = true;
 }
 
 // Centered text with a black drop shadow
@@ -135,4 +139,8 @@ void MapSelect::Draw()
     const char *hint = "LEFT / RIGHT to choose   -   ENTER or CLICK to fight   -   BACKSPACE to go back";
     int hintSize = 18;
     DrawText(hint, (int)(sw - MeasureText(hint, hintSize)) / 2, (int)(sh - 50), hintSize, LIGHTGRAY);
+
+    // back button, turns red when hovered
+    Color backColor = CheckCollisionPointRec(GetMousePosition(), backButton) ? RED : WHITE;
+    DrawText("< BACK", (int)backButton.x + 10, (int)backButton.y + 8, 25, backColor);
 }
