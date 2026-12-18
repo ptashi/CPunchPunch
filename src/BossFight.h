@@ -13,7 +13,7 @@ public:
     void Start(int fighter); // call every time a boss fight begins. fighter = CharacterSelect index (1 = Ola, 3 = Thomas).
     void Update();
     void Draw();
-    bool BackClicked(); // true when the player quits or clicks continue on the win / lose page
+    bool BackClicked(); // true when the player quits or clicks continue on the win / lose page.
 
 private:
     enum BossState { BOSS_IDLE, BOSS_TALK, BOSS_POINT, BOSS_ITCH };

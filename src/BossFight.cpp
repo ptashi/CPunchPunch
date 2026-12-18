@@ -42,7 +42,7 @@ static const char *BOSS_LINES[LINE_COUNT] = {
 
 // HELPERS
 
-// converts a rectangle measured on the 128x128 boss picture to a screen rectangle
+// converts a rectangle measured on the 128x128 boss picture to a screen rectangle.
 static Rectangle BossArea(float x, float y, float w, float h)
 {
     return {BOSS_X + x * BOSS_SCALE, BOSS_Y + y * BOSS_SCALE, w * BOSS_SCALE, h * BOSS_SCALE};
