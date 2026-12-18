@@ -24,6 +24,7 @@ void CharacterSelect::Reset()
     locked[0] = false;
     locked[1] = false;
     backPressed = false;
+    readyTimer = 0.0f;
 }
 
 void CharacterSelect::CalculateLayout()
@@ -51,39 +52,59 @@ void CharacterSelect::Update()
     const int rightKey[2] = {KEY_D, KEY_RIGHT};
     const int selectKey[2] = {KEY_SPACE, KEY_ENTER};
 
-    for (int p = 0; p < 2; p++)
+    for (int p = 0; p < playerCount; p++)
     {
         if (!locked[p])
         {
-            if (IsKeyPressed(leftKey[p])) Move(p, -1);
-            if (IsKeyPressed(rightKey[p])) Move(p, 1);
+            if (IsKeyPressed(leftKey[p]))
+                Move(p, -1);
+            if (IsKeyPressed(rightKey[p]))
+                Move(p, 1);
         }
+        // pressing select again unlocks, so players can change their mind
         if (IsKeyPressed(selectKey[p]))
-            locked[p] = true;
+            locked[p] = !locked[p];
     }
 
-    // Mouse: the first click picks for P1, the next for P2
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    // Mouse: whoever is picking (P1 first, then P2) follows the mouse, left click locks it in
+    int picking = -1;
+    if (!locked[0])
+        picking = 0;
+    else if (playerCount == 2 && !locked[1])
+        picking = 1;
+
+    for (int i = 0; i < CHAR_COUNT; i++)
     {
-        for (int i = 0; i < CHAR_COUNT; i++)
+        if (picking != -1 && available[i] && CheckCollisionPointRec(GetMousePosition(), cards[i]))
         {
-            if (available[i] && CheckCollisionPointRec(GetMousePosition(), cards[i]))
+            if (GetMouseDelta().x != 0 || GetMouseDelta().y != 0)
+                cursor[picking] = i;
+            if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
             {
-                int p = locked[0] ? 1 : 0;
-                cursor[p] = i;
-                locked[p] = true;
+                cursor[picking] = i;
+                locked[picking] = true;
             }
         }
     }
 
-    // Backspace undoes the picks first, then goes back
-    if (IsKeyPressed(KEY_BACKSPACE))
+    // Right click or Backspace undoes one pick (P2 first, then P1), Backspace with no picks goes back
+    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT) || IsKeyPressed(KEY_BACKSPACE))
     {
-        if (locked[0] || locked[1])
-            Reset();
-        else
+        if (locked[1])
+            locked[1] = false;
+        else if (locked[0])
+            locked[0] = false;
+        else if (IsKeyPressed(KEY_BACKSPACE))
             backPressed = true;
     }
+
+    // clicking the back button goes back
+    if (CheckCollisionPointRec(GetMousePosition(), backButton) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        backPressed = true;
+
+    // wait a second after everyone locks in so players can see / undo their picks
+    bool allLocked = locked[0] && (playerCount == 1 || locked[1]);
+    readyTimer = allLocked ? readyTimer + GetFrameTime() : 0.0f;
 }
 
 void CharacterSelect::Draw()
@@ -113,7 +134,7 @@ void CharacterSelect::Draw()
     }
 
     // Player borders (P2 sits inside P1, so both show on the same card)
-    for (int p = 0; p < 2; p++)
+    for (int p = 0; p < playerCount; p++)
     {
         Rectangle r = cards[cursor[p]];
         float grow = (p == 0) ? 10.0f : 4.0f;
@@ -124,6 +145,9 @@ void CharacterSelect::Draw()
         DrawText(label, (int)r.x, (int)(r.y - 45 - p * 30), 24, playerColor[p]);
     }
 
-    const char *hint = "P1: A / D + SPACE    P2: ARROWS + ENTER    BACKSPACE: undo / back";
+    const char *hint = "P1: A / D + SPACE    P2: ARROWS + ENTER    RIGHT CLICK / BACKSPACE: undo    press SPACE / ENTER again: unlock";
     DrawText(hint, (sw - MeasureText(hint, 18)) / 2, sh - 50, 18, LIGHTGRAY);
+    // back button, turns red when hovered
+    Color backColor = CheckCollisionPointRec(GetMousePosition(), backButton) ? RED : WHITE;
+    DrawText("< BACK", (int)backButton.x + 10, (int)backButton.y + 8, 25, backColor);
 }

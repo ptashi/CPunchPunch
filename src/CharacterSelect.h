@@ -17,6 +17,9 @@ private:
     int cursor[2] = {1, 3};
     bool locked[2] = {false, false};
     bool backPressed = false;
+    int playerCount = 2;
+    float readyTimer = 0.0f;                  // counts up once everyone is locked in             // 1 = boss mode, 2 = player vs player
+    Rectangle backButton = {20, 20, 120, 40}; // top left corner
 
     void CalculateLayout();
     void Move(int player, int direction);
@@ -27,8 +30,9 @@ public:
     void Update();
     void Draw();
     void Reset();
+    void SetPlayerCount(int count) { playerCount = count; }
 
-    bool BothChosen() const { return locked[0] && locked[1]; }
+    bool BothChosen() const { return readyTimer >= 1.0f; } // wait 1 second after locking so picks can be undone
     bool BackPressed() const { return backPressed; }
     int GetPlayer1() const { return cursor[0]; }
     int GetPlayer2() const { return cursor[1]; }

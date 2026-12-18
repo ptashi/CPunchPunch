@@ -1,16 +1,16 @@
 // initiliaze the game play + window
 #include "raylib.h"
 #include "HomePage.h"
-#include "CharacterSelect.h"
 #include "MapSelect.h"
 #include "GameState.h"
 #include "Gameplay.h"
+#include "CharacterSelect.h"
 
 // keeps track of which screen we are on
 enum Screen
 {
     HOME,             // homescreen with the logo + start game
-    CHARACTER_SELECT, // picking the fighters
+    CHARACTER_SELECT, // choosing you character
     MAP_SELECT,       // picking which arena to fight in
     GAMEPLAY          // the actual fight
 };
@@ -20,10 +20,10 @@ int main()
     InitWindow(1400, 800, "CPunchPunch");
     SetTargetFPS(60);
 
-    HomePage homePage;
-    CharacterSelect characterSelect;
-    MapSelect mapSelect;
-    Gameplay game;
+    HomePage homePage;               // create our HomePage object
+    CharacterSelect characterSelect; // create our CharacterSelect object
+    MapSelect mapSelect;             // create our MapSelect object
+    Gameplay game;                   // create Gameplay object
     homePage.Load();
     characterSelect.Load();
     mapSelect.Load();
@@ -32,18 +32,20 @@ int main()
 
     while (!WindowShouldClose())
     {
+        // homescreen -> character select when start game is clicked
         if (currentScreen == HOME && homePage.StartClicked())
         {
-            characterSelect.Reset();
+            characterSelect.SetPlayerCount(homePage.GetMode() == 2 ? 1 : 2); // boss mode = 1 player
+            characterSelect.Reset();                                         // clear any picks from last time
             currentScreen = CHARACTER_SELECT;
         }
+        // character select -> map select once both players picked
         else if (currentScreen == CHARACTER_SELECT)
         {
             characterSelect.Update();
-
             if (characterSelect.BackPressed())
             {
-                currentScreen = HOME;
+                currentScreen = HOME; // back button / backspace takes us to the homescreen
             }
             else if (characterSelect.BothChosen())
             {
@@ -53,26 +55,28 @@ int main()
         }
         else if (currentScreen == MAP_SELECT)
         {
-            mapSelect.Update();
+            mapSelect.Update(); // check mouse + arrow keys
 
             if (mapSelect.BackPressed())
             {
-                characterSelect.Reset();
-                currentScreen = CHARACTER_SELECT;
+                characterSelect.Reset();          // re-pick fighters
+                currentScreen = CHARACTER_SELECT; // back goes to character select
             }
             else if (mapSelect.MapChosen())
             {
                 game.SetBackground(mapSelect.GetSelectedTexture()); // send the chosen map to the game
+                game.StartRound();                                  // play the round start intro
                 currentScreen = GAMEPLAY;
             }
         }
+
         else if (currentScreen == GAMEPLAY && game.BackClicked())
         {
-            mapSelect.Reset();
+            mapSelect.Reset(); // clear the old map choice
             currentScreen = MAP_SELECT;
         }
 
-        BeginDrawing();
+        BeginDrawing(); // telling Raylib we are going to draw a new frame
         ClearBackground(BLUE);
 
         if (currentScreen == HOME)

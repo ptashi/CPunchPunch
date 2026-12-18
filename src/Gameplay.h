@@ -22,7 +22,8 @@ public:
     void Update();
     void Draw();
     void SetBackground(Texture2D new_background); // main sends us the map picked on map select
-    bool BackClicked();
+    bool BackClicked();                           // true when continue is clicked on the forfeit page
+    void StartRound() { intro_timer = 0.0f; }     // replay the round start intro
 
 private:
     Texture2D p1_character_sheet;
@@ -31,7 +32,26 @@ private:
     Player player1;
     Player player2;
     Stage stage;
-    Rectangle back_button = {20, 20, 120, 40}; // top left corner
+
+    // pause menu
+    Rectangle pause_button = {20, 20, 140, 40}; // top left corner
+    Rectangle resume_button = {0, 0, 360, 60};  // pause menu buttons, positioned in Draw
+    Rectangle controls_button = {0, 0, 360, 60};
+    Rectangle quit_button = {0, 0, 360, 60};
+    Rectangle controls_back_button = {0, 0, 360, 60}; // back button on the controls page
+    bool paused = false;
+    bool show_controls = false; // true when the controls page is open
+
+    // forfeit page
+    bool forfeited = false;                      // true after someone quits from the pause menu
+    Rectangle continue_button = {0, 0, 360, 60}; // button on the forfeit page, positioned in Draw
+
+    // round start intro
+    float intro_timer = 0.0f; // counts up during the "ROUND START" intro
+
+    // TESTING ONLY: hurtbox/hitbox toggle, delete these 2 lines when done testing
+    bool show_boxes = true;
+    Rectangle boxes_button = {0, 20, 220, 40}; // top right corner, x is set in Update
 
     // test animations
     // Animation animations[ANIM_COUNT];
