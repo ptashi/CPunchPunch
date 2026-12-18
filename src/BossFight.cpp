@@ -47,7 +47,7 @@ static Rectangle BossArea(float x, float y, float w, float h)
 {
     return {BOSS_X + x * BOSS_SCALE, BOSS_Y + y * BOSS_SCALE, w * BOSS_SCALE, h * BOSS_SCALE};
 }
-static Rectangle BossTorso() { return BossArea(69, 32, 41, 54); } // head and body
+static Rectangle BossTorso() { return BossArea(69, 32, 41, 54); } // head and body.
 static Rectangle BossDesk() { return BossArea(35, 86, 92, 38); }
 
 static float DogW(const Texture2D &t) { return t.width * DOG_SCALE; }

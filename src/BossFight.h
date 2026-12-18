@@ -10,7 +10,7 @@ class BossFight
 public:
     void Load();
     void Unload();
-    void Start(int fighter); // call every time a boss fight begins. fighter = CharacterSelect index (1 = Ola, 3 = Thomas)
+    void Start(int fighter); // call every time a boss fight begins. fighter = CharacterSelect index (1 = Ola, 3 = Thomas).
     void Update();
     void Draw();
     bool BackClicked(); // true when the player quits or clicks continue on the win / lose page
