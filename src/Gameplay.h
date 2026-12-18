@@ -18,6 +18,7 @@ class Gameplay
 {
 public:
     void Load();
+    void Reset();
     void Unload();
     void Update();
     void Draw();

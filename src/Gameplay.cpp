@@ -13,9 +13,12 @@ void Gameplay::Load()
 
     thomas_sprite(&p2_character_sheet);
     thomas_init_animations(&player2);
+}
 
+void Gameplay::Reset()
+{
     player1.posX = 150;
-    player2.posX = 500;
+    player2.posX = 1000;
 }
 
 void Gameplay::Unload()

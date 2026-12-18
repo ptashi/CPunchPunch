@@ -74,7 +74,7 @@ inline void aleks_init_animations(Player *self)
         .finished = false,
         .speed = 0.106,
         .duration_left = 0.1,
-        .hitboxes = {{}, {60, 40, 40, 25}},
+        .hitboxes = {{}, {63, 40, 40, 25}},
         .damage = 5
     };
 
