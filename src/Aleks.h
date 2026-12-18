@@ -131,7 +131,8 @@ inline void aleks_init_animations(Player *self)
         .finished = false,
         .speed = 0.1,
         .duration_left = 0.1,
-        .hitboxes = {{}, {70, 40, 37, 20}}
+        .hitboxes = {{}, {70, 40, 37, 20}},
+        .damage = 5
     };
 
     self->animations[ANIM_CROUCH_HK] = {
@@ -142,7 +143,8 @@ inline void aleks_init_animations(Player *self)
         .finished = false,
         .speed = 0.107,
         .duration_left = 0.1,
-        .hitboxes = {{}, {}, {95, 10, 35, 35}}
+        .hitboxes = {{}, {}, {95, 10, 35, 35}},
+        .damage = 9
     };
 
     self->animations[ANIM_JUMP] = {
@@ -161,7 +163,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.1,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {85, 92, 37, 20}},
+        .damage = 5
+    };
 
     self->animations[ANIM_JUMP_HK] = {
         .first = 60,
@@ -170,7 +175,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.095,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {}, {80, 95, 40, 20}},
+        .damage = 9
+    };
 
     self->animations[ANIM_SPECIAL_1] = {
         .first = 64,
@@ -179,7 +187,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.105,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {}, {97, 17, 40, 30}, {70, 50, 40, 30}},
+        .damage = 20
+    };
 
     self->animations[ANIM_SPECIAL_2] = {
         .first = 72,
@@ -188,7 +199,10 @@ inline void aleks_init_animations(Player *self)
         .dir = 1,
         .finished = false,
         .speed = 0.075,
-        .duration_left = 0.1};
+        .duration_left = 0.1,
+        .hitboxes = {{}, {}, {}, {82, 3, 20, 65}, {82, 3, 20, 40}, {105, 13, 20, 65}, {115, 75, 20, 45}},
+        .damage = 15
+    };
 }
 
 inline void aleks_animate(Player *self)

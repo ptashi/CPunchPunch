@@ -4,11 +4,14 @@ void MapSelect::Load()
 {
     titleFont = LoadFontEx("assets/fonts/retroFont/PressStart2P-Regular.ttf", 80, 0, 0);
 
-    maps[0] = LoadTexture("assets/backgrounds/night-background.png");
+    // maps[0] = LoadTexture("assets/backgrounds/night-background.png");
     maps[1] = LoadTexture("assets/backgrounds/north-background.png");
     maps[2] = LoadTexture("assets/backgrounds/rowe-background.png");
     maps[3] = LoadTexture("assets/backgrounds/sun-background.png");
     maps[4] = LoadTexture("assets/backgrounds/union-background.png");
+    Image blue = GenImageColor(maps[1].width, maps[1].height, BLUE);
+    maps[0] = LoadTextureFromImage(blue);
+    UnloadImage(blue);
 }
 
 void MapSelect::Unload()
