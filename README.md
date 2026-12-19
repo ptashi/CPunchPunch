@@ -103,9 +103,16 @@ For additional information, refer to the [Raylib documentation](https://www.rayl
 
 ### Movement & Combat
 
-- Players will use the **arrow keys (↑ ↓ ← →)** for basic character movement.
-- Basic attacks and combat mechanics will be implemented.
-- Additional features, such as attack combos and special abilities, may be introduced in future development.
+Choose an arena, then move within striking range. Each player starts with 100 HP.
+
+| Player | Left / Right | Jump / Crouch | Light / Heavy punch | Light / Heavy kick |
+| --- | --- | --- | --- | --- |
+| P1 Aleks | Left / Right arrows | Up / Down arrows | S / D | X / C |
+| P2 Thomas | F / H | T / G | J / L | N / M |
+
+Each attack connects at most once. Standing punches deal 4 or 8 damage and push the opponent 18 or 42 pixels, limited by the arena edge.
+
+The round ends at zero HP or after 99 seconds. Higher remaining HP wins, and equal HP means a draw. Click **Play Again** (Enter) for a rematch in the same arena or **Home Screen** (Backspace) to return to the title.
 
 ## 🏆 Game Modes
 

@@ -4,6 +4,8 @@
 #include "raylib.h"
 #include <vector>
 
+const int MAX_HITBOXES = 16;
+
 struct Animation
 {
     int first; // first frame of animation
@@ -14,18 +16,40 @@ struct Animation
     bool looping = false;
     bool idling = false;
     bool finished = true;
+    bool super_armor = false;
+    bool stall_last = false;
 
     float speed;
     float duration_left;
+
+    Rectangle hitboxes[MAX_HITBOXES] = {};
+    float damage = 0;
+    float knockback = 18;
 };
 
 enum AnimState
 {
     ANIM_IDLE,
+    ANIM_CROUCH,
+    ANIM_JUMP,
     ANIM_WALK_BACK,
     ANIM_WALK_FORWARD,
     ANIM_LIGHT_PUNCH,
     ANIM_HEAVY_PUNCH,
+    ANIM_LIGHT_KICK,
+    ANIM_HEAVY_KICK,
+    ANIM_CROUCH_LP,
+    ANIM_CROUCH_HP,
+    ANIM_CROUCH_LK,
+    ANIM_CROUCH_HK,
+    ANIM_JUMP_LP,
+    ANIM_JUMP_HP,
+    ANIM_JUMP_LK,
+    ANIM_JUMP_HK,
+    ANIM_SPECIAL_1,
+    ANIM_SPECIAL_2,
+    ANIM_BLOCK,
+    ANIM_HURT,
     ANIM_COUNT
 };
 
@@ -48,6 +72,9 @@ inline void animation_update(Animation *self) {
                 else if (self->looping == true) {
                     self->curr = self->first;
                 }
+                else if (self->stall_last == true) {
+                    self->curr = self->last;
+                }
                 else {
                     self->curr = self->last;
                     self->finished = true;
@@ -61,18 +88,18 @@ inline void animation_update(Animation *self) {
         }
 };
 
-inline Rectangle animation_frame(Animation *self, int num_frames_per_row, Texture2D image) {
-    int x = (self->curr % num_frames_per_row) * (image.width/4);
-    int y = (self->curr / num_frames_per_row) * (image.height/5);
+// inline Rectangle animation_frame(Animation *self, int num_frames_per_row, Texture2D image) {
+//     int x = (self->curr % num_frames_per_row) * (image.width/4);
+//     int y = (self->curr / num_frames_per_row) * (image.height/20); // aleks = 20
 
-    return (Rectangle) {
-        .x = (float)x,
-        .y = (float)y,
-        .width = (float)image.width/4,
-        .height = (float)image.height/5
-    };
-};
-
+//     return (Rectangle) {
+//         .x = (float)x,
+//         .y = (float)y,
+//         .width = (float)image.width/4,
+//         .height = (float)image.height/20 // aleks = 20
+//     };
+// };
+// resets an animation to first frame after it is finished or if it gets canceled by another animation
 inline void animation_reset(Animation *self) {
     self->curr = self->first;
     self->dir = 1;
