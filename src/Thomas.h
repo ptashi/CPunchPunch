@@ -201,14 +201,14 @@ inline void thomas_init_animations(Player *self) {
 }
 
 inline void thomas_animate(Player *self, bool secondPlayer = false) {
-    const int keyLEFT = secondPlayer ? KEY_F : KEY_LEFT;
-    const int keyRIGHT = secondPlayer ? KEY_H : KEY_RIGHT;
-    const int keyUP = secondPlayer ? KEY_T : KEY_UP;
-    const int keyDOWN = secondPlayer ? KEY_G : KEY_DOWN;
-    const int keyS = secondPlayer ? KEY_J : KEY_S;
-    const int keyD = secondPlayer ? KEY_L : KEY_D;
-    const int keyX = secondPlayer ? KEY_N : KEY_X;
-    const int keyC = secondPlayer ? KEY_M : KEY_C;
+    const int keyLEFT = secondPlayer ? KEY_A : KEY_LEFT;
+    const int keyRIGHT = secondPlayer ? KEY_D : KEY_RIGHT;
+    const int keyUP = secondPlayer ? KEY_W : KEY_UP;
+    const int keyDOWN = secondPlayer ? KEY_S : KEY_DOWN;
+    const int keyLP = secondPlayer ? KEY_T : KEY_L;
+    const int keyHP = secondPlayer ? KEY_Y : KEY_SEMICOLON;
+    const int keyLK = secondPlayer ? KEY_G : KEY_COMMA;
+    const int keyHK = secondPlayer ? KEY_H : KEY_PERIOD;
     // If enum value of state is greather than or equal to light punch and animation is not finished, locked is set to true and player is not actionable
     // until action and animation finish.
     self->locked = self->state >= ANIM_LIGHT_PUNCH && self->state != ANIM_HURT && !self->animations[self->state].finished;
@@ -315,11 +315,11 @@ inline void thomas_animate(Player *self, bool secondPlayer = false) {
         if (!self->grounded)
         {
             self->next = ANIM_JUMP;
-            if (IsKeyPressed(keyX))
+            if (IsKeyPressed(keyLK))
             {
                 self->next = ANIM_JUMP_LK;
             }
-            else if (IsKeyPressed(keyC))
+            else if (IsKeyPressed(keyHK))
             {
                 self->next = ANIM_JUMP_HK;
             }
@@ -328,12 +328,12 @@ inline void thomas_animate(Player *self, bool secondPlayer = false) {
         {
             self->next = ANIM_JUMP;
         }
-        else if (self->input_step_1 == 3 && IsKeyPressed(keyS))
+        else if (self->input_step_1 == 3 && IsKeyPressed(keyLP))
         {
             self->next = ANIM_SPECIAL_1;
             self->input_step_1 = 0;
         }
-        else if (self->input_step_2 == 3 && IsKeyPressed(keyD))
+        else if (self->input_step_2 == 3 && IsKeyPressed(keyHP))
         {
             self->next = ANIM_SPECIAL_2;
             self->input_step_2 = 0;
@@ -341,34 +341,34 @@ inline void thomas_animate(Player *self, bool secondPlayer = false) {
         else if (self->crouching)
         {
             self->next = ANIM_CROUCH;
-            if (IsKeyPressed(keyS))
+            if (IsKeyPressed(keyLK))
             {
                 self->next = ANIM_CROUCH_LP;
             }
-            else if (IsKeyPressed(keyD))
+            else if (IsKeyPressed(keyHP))
             {
                 self->next = ANIM_CROUCH_HP;
             }
-            else if (IsKeyPressed(keyX))
+            else if (IsKeyPressed(keyLK))
             {
                 self->next = ANIM_CROUCH_LK;
             }
-            else if (IsKeyPressed(keyC))
+            else if (IsKeyPressed(keyHK))
             {
                 self->next = ANIM_CROUCH_HK;
             }
         } else {
             self->next = ANIM_IDLE;
-            if (IsKeyPressed(keyS)) {
+            if (IsKeyPressed(keyLP)) {
                 self->next = ANIM_LIGHT_PUNCH;
             }
-            else if (IsKeyPressed(keyD)) {
+            else if (IsKeyPressed(keyHP)) {
                 self->next = ANIM_HEAVY_PUNCH;
             }
-            else if (IsKeyPressed(keyX)) {
+            else if (IsKeyPressed(keyLK)) {
                 self->next = ANIM_LIGHT_KICK;
             }
-            else if (IsKeyPressed(keyC)) {
+            else if (IsKeyPressed(keyHK)) {
                 self->next = ANIM_HEAVY_KICK;
             } else {
                 if (self->move_state == 1) { // movement
